@@ -1,0 +1,1875 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+
+        :root {
+
+            --dashboard-bg: #0d141d;
+
+            --dashboard-panel: #17212d;
+
+            --dashboard-panel-soft: #1c2936;
+
+            --dashboard-border: #283747;
+
+            --dashboard-text: #e8edf3;
+
+            --dashboard-muted: #9aa9b8;
+
+            --dashboard-green: #35d39a;
+
+            --dashboard-blue: #55a9f5;
+
+        }
+
+
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            background: var(--dashboard-bg);
+
+            color: var(--dashboard-text);
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+
+        .app-shell { min-height: 100vh; }
+
+
+
+        .sidebar {
+
+            position: fixed;
+
+            inset: 0 auto 0 0;
+
+            z-index: 1030;
+
+            width: 248px;
+
+            padding: 22px 14px;
+
+            overflow-y: auto;
+
+            background: #111b26;
+
+            border-right: 1px solid var(--dashboard-border);
+
+            transition: width .25s ease, transform .25s ease;
+
+        }
+
+
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding: 2px 10px 24px;
+
+            color: #fff;
+
+            text-decoration: none;
+
+        }
+
+
+
+        .brand-mark {
+
+            display: grid;
+
+            place-items: center;
+
+            width: 42px;
+
+            height: 42px;
+
+            flex: 0 0 42px;
+
+            border-radius: 13px;
+
+            background: linear-gradient(145deg, #39d58d, #16865d);
+
+            color: #08251a;
+
+            font-size: 23px;
+
+        }
+
+
+
+        .brand-mark img { width: 30px; height: 30px; object-fit: contain; display: block; }
+
+        .brand-name { display: block; font-size: 18px; font-weight: 800; line-height: 1.1; }
+
+        .brand-subtitle { display: block; margin-top: 4px; color: #9fb0bf; font-size: 11px; }
+
+
+
+        .sidebar-section-label {
+
+            padding: 10px 12px 7px;
+
+            color: #718294;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.3px;
+
+            text-transform: uppercase;
+
+        }
+
+
+
+        .sidebar-nav { display: flex; flex-direction: column; gap: 5px; }
+
+
+
+        .sidebar-nav a,
+
+        .sidebar-bottom a {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            min-height: 43px;
+
+            padding: 10px 12px;
+
+            border-radius: 10px;
+
+            color: #c1ccd6;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            transition: background .2s ease, color .2s ease;
+
+            white-space: nowrap;
+
+        }
+
+
+
+        .nav-icon {
+
+            display: inline-grid;
+
+            place-items: center;
+
+            width: 21px;
+
+            flex: 0 0 21px;
+
+            font-size: 17px;
+
+        }
+
+
+
+        .sidebar-nav a:hover,
+
+        .sidebar-bottom a:hover {
+
+            background: #1c2c39;
+
+            color: #fff;
+
+        }
+
+
+
+        .sidebar-nav a.active {
+
+            background: linear-gradient(90deg, rgba(53,211,154,.25), rgba(53,211,154,.08));
+
+            color: #63e6b2;
+
+            box-shadow: inset 3px 0 #35d39a;
+
+            font-weight: 700;
+
+        }
+
+
+
+        .nav-count {
+
+            margin-left: auto;
+
+            min-width: 20px;
+
+            padding: 2px 6px;
+
+            border-radius: 20px;
+
+            background: #d94d5c;
+
+            color: white;
+
+            text-align: center;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        .sidebar-bottom {
+
+            margin-top: 24px;
+
+            padding-top: 14px;
+
+            border-top: 1px solid #2b3947;
+
+        }
+
+
+
+        .sidebar-bottom form { margin: 0; }
+
+        .logout-button {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            width: 100%;
+
+            min-height: 43px;
+
+            padding: 10px 12px;
+
+            border: 0;
+
+            border-radius: 10px;
+
+            background: transparent;
+
+            color: #c1ccd6;
+
+            text-align: left;
+
+            font-size: 13px;
+
+        }
+
+        .logout-button:hover { background: #1c2c39; color: #fff; }
+
+
+
+        .main-area {
+
+            min-height: 100vh;
+
+            margin-left: 248px;
+
+            transition: margin-left .25s ease;
+
+        }
+
+
+
+        .topbar {
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1020;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            min-height: 72px;
+
+            padding: 12px 28px;
+
+            background: rgba(13,20,29,.94);
+
+            border-bottom: 1px solid var(--dashboard-border);
+
+            backdrop-filter: blur(14px);
+
+        }
+
+
+
+        .icon-button {
+
+            display: inline-grid;
+
+            place-items: center;
+
+            width: 39px;
+
+            height: 39px;
+
+            border: 1px solid var(--dashboard-border);
+
+            border-radius: 11px;
+
+            background: var(--dashboard-panel);
+
+            color: #dce5ed;
+
+            font-size: 18px;
+
+        }
+
+        .icon-button:hover { border-color: #3aab83; color: #63e6b2; }
+
+
+
+        .search-wrap {
+
+            position: relative;
+
+            width: min(470px, 52vw);
+
+        }
+
+        .search-wrap span {
+
+            position: absolute;
+
+            top: 8px;
+
+            left: 13px;
+
+            color: #8fa0af;
+
+            font-size: 17px;
+
+        }
+
+        .top-search {
+
+            width: 100%;
+
+            height: 40px;
+
+            padding: 8px 14px 8px 40px;
+
+            border: 1px solid var(--dashboard-border);
+
+            border-radius: 22px;
+
+            outline: none;
+
+            background: #182431;
+
+            color: #e8edf3;
+
+            font-size: 12px;
+
+        }
+
+        .top-search::placeholder { color: #8797a6; }
+
+        .top-search:focus { border-color: #35b989; box-shadow: 0 0 0 3px rgba(53,211,154,.1); }
+
+
+
+        .topbar-spacer { flex: 1; }
+
+        .notification-link { position: relative; }
+
+        .notification-dot {
+
+            position: absolute;
+
+            top: 6px;
+
+            right: 6px;
+
+            width: 8px;
+
+            height: 8px;
+
+            border: 1px solid #17212d;
+
+            border-radius: 50%;
+
+            background: #ed5965;
+
+        }
+
+
+
+        .user-menu {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            color: #e8edf3;
+
+            text-decoration: none;
+
+        }
+
+        .user-dropdown { position: relative; }
+
+        .user-menu {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+        }
+
+        .user-menu:focus-visible {
+            outline: 2px solid #35d39a;
+            outline-offset: 4px;
+            border-radius: 8px;
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            z-index: 1100;
+            min-width: 190px;
+            padding: 8px;
+            border: 1px solid var(--dashboard-border);
+            border-radius: 12px;
+            background: #17212d;
+            box-shadow: 0 12px 30px rgba(0,0,0,.3);
+        }
+
+        .user-dropdown-menu[hidden] { display: none; }
+
+        .user-dropdown-info {
+            padding: 8px 10px 10px;
+            border-bottom: 1px solid var(--dashboard-border);
+            margin-bottom: 6px;
+        }
+
+        .user-dropdown-info strong {
+            display: block;
+            color: #edf3f7;
+            font-size: 12px;
+        }
+
+        .user-dropdown-info span {
+            display: block;
+            margin-top: 3px;
+            color: #94a4b3;
+            font-size: 10px;
+        }
+
+        .dropdown-logout-form { margin: 0; }
+
+        .dropdown-logout-button {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #f08a93;
+            text-align: left;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .dropdown-logout-button:hover {
+            background: rgba(217,77,92,.14);
+            color: #ffabb2;
+        }
+
+        html[data-theme="light"] .user-dropdown-menu {
+            background: #fff;
+            border-color: #dce5e7;
+        }
+
+        html[data-theme="light"] .user-dropdown-info strong { color: #20303c; }
+        html[data-theme="light"] .user-dropdown-info { border-color: #dce5e7; }
+
+        .user-avatar {
+
+            display: grid;
+
+            place-items: center;
+
+            width: 37px;
+
+            height: 37px;
+
+            border: 2px solid #35d39a;
+
+            border-radius: 50%;
+
+            color: #8aefc5;
+
+            font-weight: 700;
+
+        }
+
+        .user-name { font-size: 12px; font-weight: 700; }
+
+        .user-role { display: block; color: #94a4b3; font-size: 10px; }
+
+
+
+        .dashboard-content { max-width: 1800px; margin: 0 auto; padding: 22px 26px 30px; }
+
+
+
+        .weather-banner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 180px;
+            margin-bottom: 20px;
+            padding: 25px 34px;
+            overflow: hidden;
+            border: 2px solid #35d39a;
+            border-radius: 17px;
+            background:
+                linear-gradient(90deg, rgba(7,42,34,.97) 0%, rgba(7,42,34,.88) 48%, rgba(7,42,34,.28) 100%),
+                url("{{ url_for('static', filename='solar-farm.png') }}") center 48% / cover;
+        }
+
+        .weather-copy { position: relative; z-index: 1; min-width: 0; }
+        .weather-eyebrow {
+            margin-bottom: 8px;
+            color: #8de8c5;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .weather-location {
+            margin: 0 0 8px;
+            color: #f5fbf8;
+            font-size: clamp(19px, 2vw, 25px);
+            font-weight: 800;
+        }
+        .weather-main { display: flex; align-items: center; gap: 15px; }
+        .weather-temperature {
+            color: #fff;
+            font-size: clamp(43px, 5vw, 60px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+        .weather-details { padding-top: 5px; }
+        .weather-condition { margin-bottom: 6px; color: #fff; font-size: 16px; font-weight: 700; }
+        .weather-feels-like { color: #d1e4dc; font-size: 12px; }
+        .weather-updated { margin-top: 12px; color: #b7d6ca; font-size: 10px; }
+        .weather-icon {
+            position: relative;
+            z-index: 1;
+            flex: 0 0 auto;
+            padding: 0 22px;
+            color: #fff;
+            font-size: clamp(64px, 8vw, 92px);
+            line-height: 1;
+            filter: drop-shadow(0 5px 14px rgba(0,0,0,.22));
+        }
+        .weather-error { color: #ffd1a8; font-size: 12px; }
+
+        @media (max-width: 600px) {
+            .weather-banner { min-height: 155px; padding: 20px; gap: 8px; }
+            .weather-icon { padding: 0 2px; font-size: 55px; }
+            .weather-temperature { font-size: 43px; }
+            .weather-condition { font-size: 14px; }
+        }
+
+
+        .section-heading {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 12px;
+
+            margin-bottom: 13px;
+
+        }
+
+        .section-heading h2 {
+
+            margin: 0;
+
+            color: #eaf1f6;
+
+            font-size: 16px;
+
+            font-weight: 750;
+
+        }
+
+        .section-heading small { color: var(--dashboard-muted); font-size: 11px; }
+
+
+
+        .panel,
+
+        .kpi-card {
+
+            border: 1px solid var(--dashboard-border);
+
+            border-radius: 15px;
+
+            background: var(--dashboard-panel);
+
+            box-shadow: 0 7px 22px rgba(0,0,0,.12);
+
+        }
+
+
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 13px; margin-bottom: 20px; }
+
+        .kpi-card {
+
+            position: relative;
+
+            min-height: 125px;
+
+            padding: 15px 15px 13px;
+
+            overflow: hidden;
+
+        }
+
+        .kpi-top { display: flex; align-items: center; gap: 9px; color: #aebbc7; font-size: 11px; }
+
+        .kpi-icon {
+
+            display: grid;
+
+            place-items: center;
+
+            width: 32px;
+
+            height: 32px;
+
+            border-radius: 9px;
+
+            background: rgba(53,211,154,.15);
+
+            color: #5be2ad;
+
+            font-size: 17px;
+
+        }
+
+        .kpi-card:nth-child(2) .kpi-icon { background: rgba(85,169,245,.16); color: #70baff; }
+
+        .kpi-card:nth-child(3) .kpi-icon { background: rgba(165,126,242,.16); color: #b69af8; }
+
+        .kpi-card:nth-child(4) .kpi-icon { background: rgba(65,180,220,.16); color: #67c8ed; }
+
+        .kpi-card:nth-child(5) .kpi-icon { background: rgba(240,185,69,.15); color: #f2c65d; }
+
+        .kpi-card:nth-child(6) .kpi-icon { background: rgba(231,91,105,.15); color: #f27b86; }
+
+        .kpi-value { margin-top: 11px; color: #f2f6f9; font-size: clamp(20px, 2vw, 27px); font-weight: 800; line-height: 1.1; }
+
+        .kpi-foot { margin-top: 7px; color: #8fa0af; font-size: 10px; }
+
+        .kpi-card.featured { background: linear-gradient(140deg, #105b43, #174b3e); border-color: #247e5d; }
+
+
+
+        .content-grid {
+            display: grid;
+            width: 100%;
+            grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+            gap: 15px;
+            margin-bottom: 18px;
+            align-items: stretch;
+        }
+
+        .panel { padding: 17px; min-width: 0; }
+
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+
+        .panel-title { display: flex; align-items: center; gap: 9px; margin: 0; color: #edf3f7; font-size: 14px; font-weight: 750; }
+
+        .panel-title .heading-icon { color: #55d9a8; font-size: 18px; }
+
+        .panel-link { color: #5fe0b0; text-decoration: none; font-size: 11px; white-space: nowrap; }
+
+        .panel-link:hover { color: #a0f4d2; }
+.chart-container { position: relative; width: 100%; height: 265px; }
+
+        .chart-container.compact { height: 210px; }
+
+
+
+        .system-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+
+        .system-metric {
+
+            min-height: 93px;
+
+            padding: 12px;
+
+            border: 1px solid #2b3a49;
+
+            border-radius: 11px;
+
+            background: var(--dashboard-panel-soft);
+
+        }
+
+        .system-metric-label { color: #aab8c5; font-size: 10px; }
+
+        .system-metric-value { margin-top: 7px; color: #f0f5f8; font-size: 19px; font-weight: 800; }
+
+        .system-metric-note { margin-top: 3px; color: #8495a5; font-size: 9px; }
+
+
+
+        .quick-actions { display: flex; flex-direction: column; gap: 8px; }
+
+        .quick-action {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            min-height: 43px;
+
+            padding: 9px 11px;
+
+            border: 1px solid #2b3a49;
+
+            border-radius: 10px;
+
+            background: var(--dashboard-panel-soft);
+
+            color: #dce5ec;
+
+            text-decoration: none;
+
+            font-size: 11px;
+
+            transition: .2s ease;
+
+        }
+
+        .quick-action span { color: #5be2ad; font-size: 16px; }
+
+        .quick-action:hover { border-color: #35b989; background: #1c3a35; color: white; }
+
+
+
+        .lower-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .9fr); gap: 15px; margin-bottom: 18px; }
+
+        .ranking-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+
+        .ranking-metric {
+
+            min-height: 68px;
+
+            padding: 10px 7px;
+
+            border: 1px solid #2b3a49;
+
+            border-radius: 10px;
+
+            background: var(--dashboard-panel-soft);
+
+            text-align: center;
+
+        }
+
+        .ranking-metric strong { display: block; color: #5fe0b0; font-size: 17px; }
+
+        .ranking-metric span { display: block; margin-top: 4px; color: #aab8c5; font-size: 9px; }
+
+        .ranking-metric.rank-highlight { background: #14543f; border-color: #247e5d; }
+
+        .data-note {
+
+            margin-top: 11px;
+
+            padding: 10px 12px;
+
+            border: 1px solid rgba(214,163,58,.28);
+
+            border-radius: 9px;
+
+            background: rgba(214,163,58,.12);
+
+            color: #e9c66e;
+
+            font-size: 10px;
+
+            line-height: 1.5;
+
+        }
+
+
+
+        .activity-empty {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 10px;
+
+            padding: 13px;
+
+            border: 1px dashed #3a4b5c;
+
+            border-radius: 10px;
+
+            color: #aab8c5;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+
+        }
+
+        .activity-empty span { color: #f0c45e; font-size: 17px; }
+
+
+
+        .secondary-charts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
+
+        .map-container { width: 100%; height: 300px; overflow: hidden; border: 1px solid var(--dashboard-border); border-radius: 12px; }
+
+        .map-container iframe { width: 100%; height: 100%; border: 0; }
+
+        .map-actions { margin-top: 12px; }
+
+
+
+        .dashboard-footer { padding: 16px 0 5px; color: #8292a1; text-align: center; font-size: 10px; }
+
+
+
+        /* Collapsed sidebar */
+
+        body.sidebar-collapsed .sidebar { width: 76px; padding-inline: 10px; }
+
+        body.sidebar-collapsed .main-area { margin-left: 76px; }
+
+        body.sidebar-collapsed .brand { justify-content: center; padding-inline: 0; }
+
+        body.sidebar-collapsed .brand-copy,
+
+        body.sidebar-collapsed .sidebar-section-label,
+
+        body.sidebar-collapsed .nav-text,
+
+        body.sidebar-collapsed .nav-count { display: none; }
+
+        body.sidebar-collapsed .sidebar-nav a,
+
+        body.sidebar-collapsed .sidebar-bottom a,
+
+        body.sidebar-collapsed .logout-button { justify-content: center; padding-inline: 8px; }
+
+        body.sidebar-collapsed .nav-icon { width: auto; flex-basis: auto; font-size: 19px; }
+
+
+
+        /* Keep the dashboard's dark visual identity while supporting the shared theme toggle. */
+
+        html[data-theme="light"] body { background: #edf2f2; color: #202b35; }
+
+        html[data-theme="light"] .topbar { background: rgba(247,250,250,.95); }
+
+        html[data-theme="light"] .top-search { background: #fff; color: #263440; }
+
+        html[data-theme="light"] .icon-button { background: #fff; color: #334454; }
+
+        html[data-theme="light"] .user-menu { color: #263440; }
+
+        html[data-theme="light"] .panel,
+
+        html[data-theme="light"] .kpi-card { background: #fff; border-color: #dce5e7; }
+
+        html[data-theme="light"] .section-heading h2,
+
+        html[data-theme="light"] .panel-title,
+
+        html[data-theme="light"] .kpi-value,
+
+        html[data-theme="light"] .system-metric-value { color: #20303c; }
+
+        html[data-theme="light"] .kpi-top,
+
+        html[data-theme="light"] .kpi-foot,
+
+        html[data-theme="light"] .system-metric-label,
+
+        html[data-theme="light"] .system-metric-note { color: #687987; }
+
+        html[data-theme="light"] .system-metric,
+
+        html[data-theme="light"] .quick-action,
+
+        html[data-theme="light"] .ranking-metric { background: #f4f7f8; border-color: #dfe7e9; color: #263440; }
+
+        html[data-theme="light"] .quick-action { color: #263440; }
+
+        html[data-theme="light"] .ranking-metric span { color: #687987; }
+
+        html[data-theme="light"] .activity-empty { border-color: #d3dfe2; color: #657684; }
+
+        html[data-theme="light"] .kpi-card.featured { background: linear-gradient(140deg, #d9f7e9, #c4efdc); border-color: #a4dfc4; }
+
+        html[data-theme="light"] .kpi-card.featured .kpi-value { color: #145b43; }
+
+        html[data-theme="light"] .kpi-card.featured .kpi-top,
+
+        html[data-theme="light"] .kpi-card.featured .kpi-foot { color: #27694f; }
+
+
+
+        @media (max-width: 1250px) {
+
+            .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+            .content-grid { width: 100%; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); }
+
+            .secondary-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        }
+
+
+
+        @media (max-width: 900px) {
+
+            .sidebar { transform: translateX(-100%); width: 248px; }
+
+            body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+
+            .main-area, body.sidebar-collapsed .main-area { margin-left: 0; }
+
+            body.sidebar-collapsed .sidebar { width: 248px; }
+
+            body.sidebar-collapsed .brand-copy,
+
+            body.sidebar-collapsed .sidebar-section-label,
+
+            body.sidebar-collapsed .nav-text,
+
+            body.sidebar-collapsed .nav-count { display: initial; }
+
+            body.sidebar-collapsed .sidebar-nav a,
+
+            body.sidebar-collapsed .sidebar-bottom a,
+
+            body.sidebar-collapsed .logout-button { justify-content: flex-start; }
+
+            .topbar { padding-inline: 16px; }
+
+            .dashboard-content { padding: 18px 16px 25px; }
+
+            .content-grid { grid-template-columns: 1fr 1fr; }
+
+            .chart-panel { grid-column: 1 / -1; }
+
+            .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+            .lower-grid { grid-template-columns: 1fr; }
+
+        }
+
+
+
+        @media (max-width: 600px) {
+
+            .topbar { gap: 9px; min-height: 64px; }
+
+            .search-wrap { width: 100%; }
+
+            .user-copy { display: none; }
+
+            .dashboard-content { padding-inline: 12px; }
+
+            .weather-banner { min-height: 155px; padding: 20px; }
+
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+
+            .kpi-card { min-height: 116px; padding: 12px; }
+
+            .content-grid { grid-template-columns: 1fr; }
+
+            .chart-panel { grid-column: auto; }
+
+            .ranking-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+            .secondary-charts { grid-template-columns: 1fr; }
+
+            .chart-container { height: 230px; }
+}
+
+    
+</style>
+{% endblock %}
+{% block page_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-content">
+
+
+
+            <!-- CIU Campus Weather -->
+            <section class="weather-banner"
+                     aria-label="Current weather at Cyprus International University campus">
+                <div class="weather-copy">
+                    <div class="weather-eyebrow">Live Campus Weather</div>
+                    <h1 class="weather-location">CIU Haspolat Campus</h1>
+                    <div class="weather-main">
+                        <div class="weather-temperature" id="campus-temperature" aria-live="polite">--°</div>
+                        <div class="weather-details">
+                            <div class="weather-condition" id="campus-condition">Loading current weather...</div>
+                            <div class="weather-feels-like" id="campus-feels-like">Feels like --°</div>
+                        </div>
+                    </div>
+                    <div class="weather-updated" id="campus-weather-updated">Connecting to weather service...</div>
+                    <div class="weather-updated">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color: #b7d6ca;">Open-Meteo</a></div>
+                </div>
+                <div class="weather-icon" id="campus-weather-icon"
+                     role="img" aria-label="Weather condition">🌤️</div>
+            </section>
+
+
+            <!-- KPI Cards -->
+
+            <section class="kpi-grid" aria-label="Key performance indicators">
+
+                <article class="kpi-card featured">
+
+                    <div class="kpi-top"><span class="kpi-icon">🏆</span> Overall Ranking</div>
+
+                    <div class="kpi-value">#{{ ui_greenmetric.world_rank }}</div>
+
+                    <div class="kpi-foot">UI GreenMetric 2026</div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-top"><span class="kpi-icon">⚡</span> Total Score</div>
+
+                    <div class="kpi-value">{{ ui_greenmetric.total_score }}</div>
+
+                    <div class="kpi-foot">UI GreenMetric score</div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-top"><span class="kpi-icon">☀</span> Energy Production</div>
+
+                    <div class="kpi-value">{{ "%.1f"|format(energy_totals["Energy Production"]) }}</div>
+
+                    <div class="kpi-foot">kWh · recorded readings</div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-top"><span class="kpi-icon">ϟ</span> Energy Consumption</div>
+
+                    <div class="kpi-value">{{ "%.1f"|format(energy_totals["Energy Consumption"]) }}</div>
+
+                    <div class="kpi-foot">kWh · recorded readings</div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-top"><span class="kpi-icon">▦</span> Active Systems</div>
+
+                    <div class="kpi-value">{{ statistics.active_systems }}</div>
+
+                    <div class="kpi-foot">of {{ statistics.systems }} systems</div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-top"><span class="kpi-icon">!</span> Open Alerts</div>
+
+                    <div class="kpi-value">{{ statistics.open_alerts }}</div>
+
+                    <div class="kpi-foot">Current open alerts</div>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- Main Analytics Row -->
+
+            <section class="content-grid">
+
+
+
+                <article class="panel chart-panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title"><span class="heading-icon">▥</span> Performance Overview</h2>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="energyChart"></canvas>
+
+                    </div>
+
+                    <small class="text-muted">Monthly energy production compared with consumption · 2026</small>
+
+                </article>
+
+
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title"><span class="heading-icon">▰</span> System Overview</h2>
+
+                        <a class="panel-link" href="{{ url_for('reports.index') }}">View Reports →</a>
+
+                    </div>
+
+                    <div class="system-grid">
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Total Energy Sites</div>
+
+                            <div class="system-metric-value">{{ statistics.sites }}</div>
+
+                            <div class="system-metric-note">{{ statistics.active_sites }} active sites</div>
+
+                        </div>
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Total Energy Systems</div>
+
+                            <div class="system-metric-value">{{ statistics.systems }}</div>
+
+                            <div class="system-metric-note">{{ statistics.active_systems }} active systems</div>
+
+                        </div>
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Installed Assets</div>
+
+                            <div class="system-metric-value">{{ statistics.assets }}</div>
+
+                            <div class="system-metric-note">{{ statistics.operational_assets }} operational</div>
+
+                        </div>
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Maintenance In Progress</div>
+
+                            <div class="system-metric-value">{{ statistics.maintenance_in_progress }}</div>
+
+                            <div class="system-metric-note">Current maintenance records</div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+
+
+
+            </section>
+
+
+
+            <!-- Rankings and Recent Activity -->
+
+            <section class="lower-grid">
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title"><span class="heading-icon">🏆</span> Overall Rankings Performance (2026)</h2>
+
+                        <span class="panel-link">UI GreenMetric</span>
+
+                    </div>
+
+                    <div class="ranking-grid">
+
+                        <div class="ranking-metric rank-highlight">
+
+                            <strong>#{{ ui_greenmetric.world_rank }}</strong><span>World Rank</span>
+
+                        </div>
+
+                        <div class="ranking-metric">
+
+                            <strong>{{ ui_greenmetric.total_score }}</strong><span>Total Score</span>
+
+                        </div>
+
+                        {% for category in ui_greenmetric.categories %}
+
+                            <div class="ranking-metric">
+
+                                <strong>{{ category.score }}</strong><span>{{ category.code }}</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="data-note">
+
+                        <strong>Data source:</strong>
+
+                        UI GreenMetric 2026 ranking information supplied for the university. These figures are separate from the system's simulated operational energy data.
+
+                    </div>
+
+                </article>
+
+
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title"><span class="heading-icon">◷</span> Recent Activity</h2>
+
+                        <a class="panel-link" href="{{ url_for('reports.index') }}">View Reports →</a>
+
+                    </div>
+
+                    <div class="activity-empty">
+
+                        <span>ⓘ</span>
+
+                        <div>
+
+                            An event-level activity feed is not currently provided to this dashboard by the Flask route. The operational indicators shown here are based on the available system records.
+
+                        </div>
+
+                    </div>
+
+                    <div class="system-grid mt-3">
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Open Alerts</div>
+
+                            <div class="system-metric-value">{{ statistics.open_alerts }}</div>
+
+                        </div>
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Maintenance In Progress</div>
+
+                            <div class="system-metric-value">{{ statistics.maintenance_in_progress }}</div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- Additional Data Visualizations -->
+
+            <section class="secondary-charts">
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title">Assets by Status</h2>
+
+                    </div>
+
+                    <div class="chart-container compact"><canvas id="assetChart"></canvas></div>
+
+                </article>
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title">Maintenance by Status</h2>
+
+                    </div>
+
+                    <div class="chart-container compact"><canvas id="maintenanceChart"></canvas></div>
+
+                </article>
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title">Alerts by Status</h2>
+
+                    </div>
+
+                    <div class="chart-container compact"><canvas id="alertStatusChart"></canvas></div>
+
+                </article>
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h2 class="panel-title">Alerts by Severity</h2>
+
+                    </div>
+
+                    <div class="chart-container compact"><canvas id="alertSeverityChart"></canvas></div>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- Energy Targets and Additional Counts -->
+
+            <section class="panel mb-3">
+
+                <div class="panel-heading">
+
+                    <h2 class="panel-title"><span class="heading-icon">◎</span> Operational Summary</h2>
+
+                    <a class="panel-link" href="{{ url_for('energy_targets.index') }}">Manage Energy Targets →</a>
+
+                </div>
+
+                <div class="system-grid">
+
+                    <div class="system-metric">
+
+                        <div class="system-metric-label">Registered Energy Targets</div>
+
+                        <div class="system-metric-value">{{ statistics.targets }}</div>
+
+                    </div>
+
+                    <div class="system-metric">
+
+                        <div class="system-metric-label">Operational Assets</div>
+
+                        <div class="system-metric-value">{{ statistics.operational_assets }}</div>
+
+                    </div>
+
+                    {% if role == "Admin" %}
+
+                        <div class="system-metric">
+
+                            <div class="system-metric-label">Total Users</div>
+
+                            <div class="system-metric-value">{{ statistics.users }}</div>
+
+                            <div class="system-metric-note">{{ statistics.active_users }} active accounts</div>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="system-metric">
+
+                        <div class="system-metric-label">Total Energy Production</div>
+
+                        <div class="system-metric-value">{{ "%.2f"|format(energy_totals["Energy Production"]) }} kWh</div>
+
+                    </div>
+
+                </div>
+
+                <div class="data-note">
+
+                    <strong>Operational data notice:</strong>
+
+                    Energy readings and operational analytics displayed in this dashboard are based on the records stored in the system. Simulated readings must not be interpreted as official university sustainability measurements.
+
+                </div>
+
+            </section>
+
+
+
+            <!-- University Location -->
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2 class="panel-title">University Location</h2>
+
+                        <small class="text-muted">Cyprus International University – Haspolat Campus, Nicosia</small>
+
+                    </div>
+
+                </div>
+
+                <div class="map-container">
+
+                    <iframe
+
+                        src="https://www.google.com/maps?q=Cyprus+International+University,+Haspolat,+Nicosia,+Northern+Cyprus&output=embed"
+
+                        allowfullscreen
+
+                        loading="lazy"
+
+                        referrerpolicy="no-referrer-when-downgrade"
+
+                        title="Cyprus International University Campus Location"
+
+                    ></iframe>
+
+                </div>
+
+                <div class="map-actions">
+
+                    <a href="https://www.ciu.edu.tr/map/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm">View Official Campus Map</a>
+
+                    <a href="https://www.google.com/maps/search/?api=1&query=Cyprus+International+University+Haspolat+Nicosia" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm ms-2">Open in Google Maps</a>
+
+                </div>
+
+            </section>
+
+
+
+            <footer class="dashboard-footer">CIU Renewable Energy Management System</footer>
+
+        </div>
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="dashboard-data" type="application/json">
+
+{
+
+    "monthlyEnergy": {{ monthly_energy|tojson }},
+
+    "assetStatuses": {{ asset_statuses|tojson }},
+
+    "maintenanceStatuses": {{ maintenance_statuses|tojson }},
+
+    "alertStatuses": {{ alert_statuses|tojson }},
+
+    "alertSeverities": {{ alert_severities|tojson }}
+
+}
+
+</script>
+
+<script>
+
+    const dashboardData = JSON.parse(document.getElementById("dashboard-data").textContent);
+
+
+
+    const monthlyEnergy = dashboardData.monthlyEnergy;
+
+    const assetStatuses = dashboardData.assetStatuses;
+
+    const maintenanceStatuses = dashboardData.maintenanceStatuses;
+
+    const alertStatuses = dashboardData.alertStatuses;
+
+    const alertSeverities = dashboardData.alertSeverities;
+
+
+
+    const dashboardCharts = [];
+
+
+
+    function getChartTheme() {
+
+        const darkMode = document.documentElement.getAttribute("data-theme") === "dark";
+
+
+
+        return {
+
+            text: darkMode ? "#e8edf3" : "#596875",
+
+            grid: darkMode ? "#354354" : "#dfe6e9"
+
+        };
+
+    }
+
+
+
+    function updateDashboardChartsTheme() {
+
+        const theme = getChartTheme();
+
+
+
+        dashboardCharts.forEach(function (chart) {
+
+            if (chart.options.plugins && chart.options.plugins.legend) {
+
+                chart.options.plugins.legend.labels.color = theme.text;
+
+            }
+
+
+
+            if (chart.config.type === "line" && chart.options.scales) {
+
+                chart.options.scales.x.ticks.color = theme.text;
+
+                chart.options.scales.x.grid.color = theme.grid;
+
+                chart.options.scales.y.ticks.color = theme.text;
+
+                chart.options.scales.y.grid.color = theme.grid;
+
+
+
+                if (chart.options.scales.y.title) {
+
+                    chart.options.scales.y.title.color = theme.text;
+
+                }
+
+            }
+
+
+
+            chart.update("none");
+
+        });
+
+    }
+
+
+
+    function createDoughnutChart(canvasId, values, title) {
+
+        const theme = getChartTheme();
+
+
+
+        const chart = new Chart(document.getElementById(canvasId), {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: Object.keys(values),
+
+                datasets: [{
+
+                    label: title,
+
+                    data: Object.values(values),
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: { color: theme.text }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+
+        dashboardCharts.push(chart);
+
+        return chart;
+
+    }
+
+
+
+    const chartTheme = getChartTheme();
+
+
+
+    const energyChart = new Chart(document.getElementById("energyChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: monthlyEnergy.labels,
+
+            datasets: [
+
+                {
+
+                    label: "Energy Production",
+
+                    data: monthlyEnergy.production,
+
+                    borderColor: "#35d39a",
+
+                    backgroundColor: "rgba(53, 211, 154, 0.12)",
+
+                    tension: 0.35,
+
+                    fill: true
+
+                },
+
+                {
+
+                    label: "Energy Consumption",
+
+                    data: monthlyEnergy.consumption,
+
+                    borderColor: "#55a9f5",
+
+                    backgroundColor: "rgba(85, 169, 245, 0.10)",
+
+                    tension: 0.35,
+
+                    fill: true
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: { mode: "index", intersect: false },
+
+            plugins: {
+
+                legend: {
+
+                    position: "top",
+
+                    labels: { color: chartTheme.text, usePointStyle: true, boxWidth: 7 }
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    ticks: { color: chartTheme.text },
+
+                    grid: { color: chartTheme.grid }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    title: {
+
+                        display: true,
+
+                        text: "Energy (kWh)",
+
+                        color: chartTheme.text
+
+                    },
+
+                    ticks: { color: chartTheme.text },
+
+                    grid: { color: chartTheme.grid }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+
+    dashboardCharts.push(energyChart);
+
+
+
+    createDoughnutChart("assetChart", assetStatuses, "Assets");
+
+    createDoughnutChart("maintenanceChart", maintenanceStatuses, "Maintenance");
+
+    createDoughnutChart("alertStatusChart", alertStatuses, "Alert Status");
+
+    createDoughnutChart("alertSeverityChart", alertSeverities, "Alert Severity");
+
+
+
+    document.addEventListener("ciu-theme-changed", updateDashboardChartsTheme);
+</script>
+
+<script>
+    (function () {
+        const weatherUrl = "{{ url_for('dashboard.campus_weather') }}";
+        const temperatureElement = document.getElementById("campus-temperature");
+        const conditionElement = document.getElementById("campus-condition");
+        const feelsLikeElement = document.getElementById("campus-feels-like");
+        const updatedElement = document.getElementById("campus-weather-updated");
+        const iconElement = document.getElementById("campus-weather-icon");
+
+        function describeWeather(code, isDay) {
+            if (code === 0) return { label: "Clear sky", icon: isDay ? "☀️" : "🌙" };
+            if (code === 1) return { label: "Mainly clear", icon: isDay ? "🌤️" : "🌙" };
+            if (code === 2) return { label: "Partly cloudy", icon: "⛅" };
+            if (code === 3) return { label: "Overcast", icon: "☁️" };
+            if ([45, 48].includes(code)) return { label: "Fog", icon: "🌫️" };
+            if ([51, 53, 55, 56, 57].includes(code)) return { label: "Drizzle", icon: "🌦️" };
+            if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: "Rain", icon: "🌧️" };
+            if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: "Snow", icon: "❄️" };
+            if ([95, 96, 99].includes(code)) return { label: "Thunderstorm", icon: "⛈️" };
+            return { label: "Weather conditions", icon: "🌡️" };
+        }
+
+        async function loadCampusWeather() {
+            try {
+                const response = await fetch(weatherUrl, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+
+                if (!response.ok) throw new Error("Weather service unavailable");
+
+                const data = await response.json();
+
+                if (typeof data.temperature !== "number" ||
+                    typeof data.feels_like !== "number") {
+                    throw new Error(data.error || "Invalid weather data");
+                }
+
+                const weather = describeWeather(
+                    Number(data.weather_code),
+                    Number(data.is_day) === 1
+                );
+
+                temperatureElement.textContent = `${Math.round(data.temperature)}°C`;
+                conditionElement.textContent = weather.label;
+                feelsLikeElement.textContent = `Feels like ${Math.round(data.feels_like)}°C`;
+                iconElement.textContent = weather.icon;
+                iconElement.setAttribute("aria-label", weather.label);
+
+                const observedAt = new Date(data.observed_at);
+                updatedElement.textContent = Number.isNaN(observedAt.getTime())
+                    ? "Live weather · Auto-refresh every 10 minutes"
+                    : `Updated ${observedAt.toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    })} · Auto-refresh every 10 minutes`;
+
+                conditionElement.classList.remove("weather-error");
+            } catch (error) {
+                conditionElement.textContent = "Weather temporarily unavailable";
+                conditionElement.classList.add("weather-error");
+                feelsLikeElement.textContent = "Please check your connection and try again.";
+                updatedElement.textContent = "The weather data could not be loaded.";
+                iconElement.textContent = "🌡️";
+                iconElement.setAttribute("aria-label", "Weather unavailable");
+            }
+        }
+
+        loadCampusWeather();
+        window.setInterval(loadCampusWeather, 10 * 60 * 1000);
+    })();
+</script>
+
+{% endblock %}

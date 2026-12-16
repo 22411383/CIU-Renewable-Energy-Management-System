@@ -1,0 +1,961 @@
+{% extends "base.html" %}
+{% block title %}Reports | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+        :root {
+            --ciu-green: #14532d;
+            --ciu-green-light: #eaf2ec;
+        }
+
+        body {
+            background: #f4f7f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .page-title,
+        .section-title {
+            color: var(--ciu-green);
+            font-weight: 700;
+        }
+
+        .section-card,
+        .stat-card,
+        .chart-card {
+            background: #fff;
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        .section-card {
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .stat-card h6 {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            color: var(--ciu-green);
+            font-weight: 700;
+            margin: 0;
+            font-size: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-detail,
+        .section-description {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .chart-card {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .chart-card h6 {
+            color: var(--ciu-green);
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .table thead th {
+            background: var(--ciu-green-light);
+            color: var(--ciu-green);
+            white-space: nowrap;
+        }
+
+        .filter-label {
+            color: #495057;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        
+
+        
+
+        
+
+        
+
+        .empty-message {
+            color: #6c757d;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .achievement-good {
+            color: #146c43;
+            font-weight: 700;
+        }
+
+        .achievement-low {
+            color: #b02a37;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .chart-container {
+                height: 270px;
+            }
+        }
+
+        /* Dark Mode - Reports */
+
+        html[data-theme="dark"] body {
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+
+
+        html[data-theme="dark"] .page-title,
+        html[data-theme="dark"] .section-title {
+            color: #75d6a5;
+        }
+
+        html[data-theme="dark"] .section-card,
+        html[data-theme="dark"] .stat-card,
+        html[data-theme="dark"] .chart-card {
+            background: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .stat-card h6,
+        html[data-theme="dark"] .stat-detail,
+        html[data-theme="dark"] .section-description,
+        html[data-theme="dark"] .empty-message {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .stat-card h2 {
+            color: #75d6a5;
+        }
+
+        html[data-theme="dark"] .chart-card h6 {
+            color: #75d6a5;
+        }
+
+        html[data-theme="dark"] .filter-label {
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-select option {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .table {
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .table thead th {
+            background: #244b3b;
+            color: #e8edf3;
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .table-hover tbody tr:hover {
+            background-color: var(--table-hover);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .achievement-good {
+            color: #75d6a5;
+        }
+
+        html[data-theme="dark"] .achievement-low {
+            color: #ff8c96;
+        }
+
+        html[data-theme="dark"] .text-muted {
+            color: var(--muted-color) !important;
+        }
+
+        html[data-theme="dark"] .alert-warning {
+            background-color: #493d20;
+            border-color: #806b35;
+            color: #ffe8a1;
+        }
+
+        html[data-theme="dark"] .alert-info {
+            background-color: #173b50;
+            border-color: #245c78;
+            color: #b9e5fa;
+        }
+
+        html[data-theme="dark"] .alert-secondary {
+            background-color: #303b49;
+            border-color: #465466;
+            color: #dce3eb;
+        }
+
+    
+</style>
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<h2 class="page-title mb-2">
+                Energy Reports &amp; Analytics
+            </h2>
+
+            <p class="text-muted mb-4">
+                Analyze energy production, consumption, site performance,
+                system performance, and target achievement.
+            </p>
+
+            <!-- Filters -->
+            <section class="section-card">
+
+                <h5 class="section-title mb-3">
+                    Report Filters
+                </h5>
+
+                <form method="GET" action="{{ url_for('reports.index') }}">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6 col-lg-3">
+                            <label class="filter-label" for="start_date">
+                                Start Date
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="start_date"
+                                name="start_date"
+                                value="{{ filters.start_date.isoformat() }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6 col-lg-3">
+                            <label class="filter-label" for="end_date">
+                                End Date
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="end_date"
+                                name="end_date"
+                                value="{{ filters.end_date.isoformat() }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6 col-lg-3">
+                            <label class="filter-label" for="site_id">
+                                Energy Site
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="site_id"
+                                name="site_id"
+                            >
+                                <option value="">All Sites</option>
+
+                                {% for site in sites %}
+                                    <option
+                                        value="{{ site.site_id }}"
+                                        {% if filters.site_id == site.site_id %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ site.site_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 col-lg-3">
+                            <label class="filter-label" for="system_id">
+                                Energy System
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="system_id"
+                                name="system_id"
+                            >
+                                <option value="">All Systems</option>
+
+                                {% for system in systems %}
+                                    <option
+                                        value="{{ system.system_id }}"
+                                        data-site-id="{{ system.site_id }}"
+                                        {% if filters.system_id == system.system_id %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ system.system_name }} - {{ system.site_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit" class="btn btn-success">
+                            Apply Filters
+                        </button>
+
+                        <a
+                            href="{{ url_for('reports.index') }}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Reset Filters
+                        </a>
+
+                        <a
+                            href="{{ url_for(
+                                'reports.export_csv',
+                                start_date=filters.start_date.isoformat(),
+                                end_date=filters.end_date.isoformat(),
+                                site_id=filters.site_id if filters.site_id is not none else '',
+                                system_id=filters.system_id if filters.system_id is not none else ''
+                            ) }}"
+                            class="btn btn-outline-success"
+                        >
+                            Export CSV
+                        </a>
+
+                    </div>
+
+                </form>
+
+                <p class="section-description mb-0">
+                    Dates are interpreted in the Europe/Nicosia time zone.
+                    Target comparisons include targets whose full target
+                    period falls inside the selected date range.
+                </p>
+
+            </section>
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card">
+                        <h6>Total Energy Production</h6>
+
+                        <h2>
+                            {{ "{:,.2f}".format(summary["Energy Production"]) }}
+                        </h2>
+
+                        <div class="stat-detail">kWh</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card">
+                        <h6>Total Energy Consumption</h6>
+
+                        <h2>
+                            {{ "{:,.2f}".format(summary["Energy Consumption"]) }}
+                        </h2>
+
+                        <div class="stat-detail">kWh</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card">
+                        <h6>Production Readings</h6>
+
+                        <h2>{{ summary.production_count }}</h2>
+
+                        <div class="stat-detail">Recorded entries</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card">
+                        <h6>Consumption Readings</h6>
+
+                        <h2>{{ summary.consumption_count }}</h2>
+
+                        <div class="stat-detail">Recorded entries</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-12">
+                    <div class="chart-card">
+
+                        <h6>
+                            Monthly Energy Production vs Consumption
+                        </h6>
+
+                        <div class="chart-container">
+                            <canvas id="monthlyEnergyChart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="chart-card">
+
+                        <h6>Energy Comparison by Site</h6>
+
+                        <div class="chart-container">
+                            <canvas id="siteEnergyChart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- System Report -->
+            <section class="section-card">
+
+                <h5 class="section-title">
+                    Energy Systems Report
+                </h5>
+
+                <p class="section-description">
+                    Production and consumption totals for each system
+                    in the selected date range.
+                </p>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Site</th>
+                                <th>Energy System</th>
+                                <th>Production (kWh)</th>
+                                <th>Consumption (kWh)</th>
+                                <th>Net Energy (kWh)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for system in system_data.values() %}
+
+                                <tr>
+                                    <td>{{ system.site_name }}</td>
+
+                                    <td>{{ system.system_name }}</td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(system.production) }}
+                                    </td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(system.consumption) }}
+                                    </td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(
+                                            system.production - system.consumption
+                                        ) }}
+                                    </td>
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="5" class="empty-message">
+                                        No energy readings found for the selected filters.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- Target vs Actual -->
+            <section class="section-card">
+
+                <h5 class="section-title">
+                    Energy Target vs Actual
+                </h5>
+
+                <p class="section-description">
+                    Actual production is compared with each target over
+                    the target's complete period. Target and actual values
+                    are normalized to kWh.
+                </p>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Scope</th>
+                                <th>Target Period</th>
+                                <th>Period Start</th>
+                                <th>Period End</th>
+                                <th>Target (kWh)</th>
+                                <th>Actual (kWh)</th>
+                                <th>Achievement</th>
+                                <th>Variance (kWh)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for target in targets %}
+
+                                <tr>
+                                    <td>
+                                        <span class="badge text-bg-secondary">
+                                            {{ target.scope_type }}
+                                        </span>
+
+                                        {{ target.scope_name }}
+                                    </td>
+
+                                    <td>{{ target.target_period|title }}</td>
+
+                                    <td>
+                                        {{ target.period_start.strftime('%Y-%m-%d') }}
+                                    </td>
+
+                                    <td>
+                                        {{ target.period_end.strftime('%Y-%m-%d') }}
+                                    </td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(target.target_kwh) }}
+                                    </td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(target.actual_kwh) }}
+                                    </td>
+
+                                    <td>
+                                        {% if target.achievement is not none %}
+
+                                            <span class="{{
+                                                'achievement-good'
+                                                if target.achievement >= 100
+                                                else 'achievement-low'
+                                            }}">
+                                                {{ "{:.2f}%".format(target.achievement) }}
+                                            </span>
+
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ "{:,.3f}".format(target.variance_kwh) }}
+                                    </td>
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="8" class="empty-message">
+                                        No complete target periods were found
+                                        within the selected date range and filters.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- Data Notice -->
+            <div class="alert alert-warning small">
+
+                <strong>Data Information:</strong>
+
+                This report is generated from energy readings stored
+                in the system. Energy values are normalized to kWh.
+                All operational readings are simulated and must not be
+                interpreted as official university sustainability measurements.
+
+            </div>
+
+            <div class="text-center text-muted small py-3">
+                CIU Renewable Energy Management System
+            </div>
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="reports-data" type="application/json">
+{
+    "monthlyLabels": {{ monthly_labels|tojson }},
+    "monthlyProduction": {{ monthly_production|tojson }},
+    "monthlyConsumption": {{ monthly_consumption|tojson }},
+
+    "siteLabels": {{
+        site_data.values()
+        |map(attribute='site_name')
+        |list
+        |tojson
+    }},
+
+    "siteProduction": {{
+        site_data.values()
+        |map(attribute='production')
+        |list
+        |tojson
+    }},
+
+    "siteConsumption": {{
+        site_data.values()
+        |map(attribute='consumption')
+        |list
+        |tojson
+    }}
+}
+</script>
+
+<script>
+
+    const reportData = JSON.parse(
+        document.getElementById("reports-data").textContent
+    );
+
+    // Chart theme colors
+
+    function getReportChartTheme() {
+        const darkMode =
+            document.documentElement.getAttribute("data-theme") === "dark";
+
+        return {
+            text: darkMode ? "#e8edf3" : "#666666",
+            grid: darkMode ? "#354354" : "#e5e5e5"
+        };
+    }
+
+    // Monthly Energy Chart
+
+    const reportChartTheme = getReportChartTheme();
+
+    const monthlyEnergyChart = new Chart(
+        document.getElementById("monthlyEnergyChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: reportData.monthlyLabels,
+
+                datasets: [
+                    {
+                        label: "Energy Production",
+                        data: reportData.monthlyProduction,
+                        borderColor: "#198754",
+                        backgroundColor: "rgba(25,135,84,.12)",
+                        tension: .3,
+                        fill: true
+                    },
+
+                    {
+                        label: "Energy Consumption",
+                        data: reportData.monthlyConsumption,
+                        borderColor: "#0d6efd",
+                        backgroundColor: "rgba(13,110,253,.10)",
+                        tension: .3,
+                        fill: true
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: reportChartTheme.text
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: reportChartTheme.text
+                        },
+                        grid: {
+                            color: reportChartTheme.grid
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Energy (kWh)",
+                            color: reportChartTheme.text
+                        },
+
+                        ticks: {
+                            color: reportChartTheme.text
+                        },
+
+                        grid: {
+                            color: reportChartTheme.grid
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    // Site Comparison Chart
+
+    const siteEnergyChart = new Chart(
+        document.getElementById("siteEnergyChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: reportData.siteLabels,
+
+                datasets: [
+                    {
+                        label: "Energy Production",
+                        data: reportData.siteProduction,
+                        backgroundColor: "#198754"
+                    },
+
+                    {
+                        label: "Energy Consumption",
+                        data: reportData.siteConsumption,
+                        backgroundColor: "#0d6efd"
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: reportChartTheme.text
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: reportChartTheme.text
+                        },
+                        grid: {
+                            color: reportChartTheme.grid
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Energy (kWh)",
+                            color: reportChartTheme.text
+                        },
+
+                        ticks: {
+                            color: reportChartTheme.text
+                        },
+
+                        grid: {
+                            color: reportChartTheme.grid
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    // Update chart colors when the theme changes
+
+    function updateReportChartsTheme() {
+        const theme = getReportChartTheme();
+
+        [monthlyEnergyChart, siteEnergyChart].forEach(function (chart) {
+
+            chart.options.plugins.legend.labels.color = theme.text;
+
+            if (chart.options.scales.x) {
+                chart.options.scales.x.ticks.color = theme.text;
+                chart.options.scales.x.grid.color = theme.grid;
+            }
+
+            if (chart.options.scales.y) {
+                chart.options.scales.y.ticks.color = theme.text;
+                chart.options.scales.y.grid.color = theme.grid;
+
+                if (chart.options.scales.y.title) {
+                    chart.options.scales.y.title.color = theme.text;
+                }
+            }
+
+            chart.update("none");
+        });
+    }
+
+    document.addEventListener(
+        "ciu-theme-changed",
+        updateReportChartsTheme
+    );
+
+    // Date Validation
+
+    const startDate = document.getElementById("start_date");
+    const endDate = document.getElementById("end_date");
+
+    startDate.addEventListener("change", function () {
+
+        endDate.min = startDate.value;
+
+        if (
+            endDate.value &&
+            endDate.value < startDate.value
+        ) {
+            endDate.value = startDate.value;
+        }
+
+    });
+
+    endDate.addEventListener("change", function () {
+        startDate.max = endDate.value;
+    });
+
+    // Filter Systems by Site
+
+    const siteSelect = document.getElementById("site_id");
+    const systemSelect = document.getElementById("system_id");
+
+    const allSystemOptions = Array.from(
+        systemSelect.options
+    ).map(option => option.cloneNode(true));
+
+    function filterSystems() {
+
+        const selectedSiteId = siteSelect.value;
+        const previousSystemId = systemSelect.value;
+
+        systemSelect.innerHTML = "";
+
+        systemSelect.appendChild(
+            allSystemOptions[0].cloneNode(true)
+        );
+
+        allSystemOptions.slice(1).forEach(function (option) {
+
+            if (
+                !selectedSiteId ||
+                option.dataset.siteId === selectedSiteId
+            ) {
+                systemSelect.appendChild(
+                    option.cloneNode(true)
+                );
+            }
+
+        });
+
+        const stillAvailable = Array.from(
+            systemSelect.options
+        ).some(function (option) {
+            return option.value === previousSystemId;
+        });
+
+        systemSelect.value = stillAvailable
+            ? previousSystemId
+            : "";
+
+    }
+
+    siteSelect.addEventListener("change", filterSystems);
+
+    filterSystems();
+
+</script>
+{% endblock %}

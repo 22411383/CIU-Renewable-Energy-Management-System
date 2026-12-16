@@ -1,0 +1,659 @@
+{% extends "base.html" %}
+{% block title %}Energy Sites | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+    .sites-page {
+        color: var(--text-color, #eaf1f7);
+    }
+
+    .energy-sites-page {
+        width: 100%;
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 22px 26px 30px;
+    }
+
+    /* Match the Energy Systems header dimensions and styling exactly. */
+    .sites-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 190px;
+        padding: 30px 34px;
+        margin-bottom: 22px;
+        overflow: hidden;
+        border: 1px solid #35d39a;
+        border-radius: 17px;
+        color: #f5fbf8;
+        background:
+            linear-gradient(90deg, rgba(9, 43, 35, .97) 0%, rgba(9, 43, 35, .83) 48%, rgba(9, 43, 35, .16) 100%),
+            url("{{ url_for('static', filename='solar-farm.png') }}") center 48% / cover;
+    }
+
+    .sites-hero h1 {
+        margin: 0 0 9px;
+        color: #f5fbf8;
+        font-size: clamp(25px, 2.5vw, 36px);
+        font-weight: 800;
+    }
+
+    .sites-hero p {
+        margin: 0;
+        color: #d1e4dc;
+        font-size: 14px;
+    }
+
+    .sites-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .site-stat-card {
+        min-height: 112px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        border: 1px solid var(--border-color, #2b3948);
+        border-radius: 16px;
+        background: var(--surface-color, #172330);
+        box-shadow: 0 5px 16px rgba(0, 0, 0, .12);
+    }
+
+    .site-stat-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(43, 196, 151, .14);
+        color: #42d6a5;
+        font-size: 20px;
+    }
+
+    .site-stat-card:nth-child(2) .site-stat-icon {
+        color: #55c99b;
+        background: rgba(49, 194, 139, .14);
+    }
+
+    .site-stat-card:nth-child(3) .site-stat-icon {
+        color: #75b9ff;
+        background: rgba(73, 151, 231, .14);
+    }
+
+    .site-stat-card:nth-child(4) .site-stat-icon {
+        color: #e7bd63;
+        background: rgba(231, 189, 99, .14);
+    }
+
+    .site-stat-label {
+        color: var(--muted-color, #a9bac8);
+        font-size: 14px;
+        margin-bottom: 3px;
+    }
+
+    .site-stat-value {
+        color: var(--text-color, #f3f7fb);
+        font-size: 29px;
+        line-height: 1.1;
+        font-weight: 800;
+    }
+
+    .site-stat-note {
+        color: #58d7a8;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .sites-panel {
+        background: var(--surface-color, #172330);
+        border: 1px solid var(--border-color, #2b3948);
+        border-radius: 17px;
+        padding: 22px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .12);
+    }
+
+    .sites-panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .sites-panel-title {
+        color: var(--text-color, #f3f7fb);
+        font-size: 18px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .sites-count {
+        padding: 5px 12px;
+        border-radius: 20px;
+        color: #d9fff0;
+        background: #087f5b;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sites-table-wrap {
+        overflow-x: auto;
+    }
+
+    .sites-table {
+        width: 100%;
+        min-width: 900px;
+        margin: 0;
+        color: var(--text-color, #eaf1f7);
+        border-color: var(--border-color, #2b3948);
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-color, #eaf1f7);
+        --bs-table-hover-bg: rgba(68, 190, 151, .07);
+        --bs-table-hover-color: var(--text-color, #eaf1f7);
+    }
+
+    .sites-table thead th {
+        padding: 13px 14px;
+        color: #cbd8e4;
+        background: #1d2b3a;
+        border-bottom: 1px solid #304253;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .sites-table tbody td {
+        padding: 13px 14px;
+        color: var(--text-color, #eaf1f7);
+        border-color: var(--border-color, #2b3948);
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .sites-table tbody tr:hover {
+        background: rgba(60, 195, 151, .055);
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-active { background: rgba(16, 185, 129, .18); color: #55d9a7; }
+    .status-inactive { background: rgba(148, 163, 184, .17); color: #c2ccd6; }
+    .status-maintenance { background: rgba(234, 179, 8, .17); color: #f2cb68; }
+
+    .sites-table .form-select {
+        min-width: 125px;
+        background-color: #1b2937;
+        color: #eaf1f7;
+        border-color: #344657;
+        font-size: 12px;
+    }
+
+    .sites-table .btn {
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .sites-bottom-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .sites-bottom-actions .btn {
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    .empty-state {
+        padding: 38px !important;
+        text-align: center;
+        color: var(--muted-color, #a9bac8) !important;
+    }
+
+    .page-footer {
+        color: var(--muted-color, #9aabba);
+        font-size: 12px;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .delete-modal .modal-content {
+        border: 1px solid var(--border-color, #2b3948);
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--surface-color, #172330);
+        color: var(--text-color, #eaf1f7);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+    }
+
+    .delete-modal .modal-header {
+        background: #087f5b;
+        color: white;
+        border-bottom: none;
+        padding: 18px 24px;
+    }
+
+    .delete-modal .modal-body { padding: 26px 24px; color: var(--text-color, #eaf1f7); }
+    .delete-modal .warning-icon {
+        width: 48px; height: 48px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(220, 53, 69, .16); color: #ff7b88;
+        font-size: 25px; font-weight: 800; margin-bottom: 16px;
+    }
+    .delete-modal .site-name { color: #54d7a7; font-weight: 750; }
+    .delete-modal .modal-footer { border-top: 1px solid var(--border-color, #2b3948); padding: 15px 24px; }
+    .delete-modal .btn-delete { background: #dc3545; color: white; border: 1px solid #dc3545; }
+    .delete-modal .btn-delete:hover { background: #bb2d3b; border-color: #b02a37; }
+    .modal-backdrop.show { opacity: .7; }
+
+    html[data-theme="light"] .sites-page {
+        --surface-color: #ffffff;
+        --text-color: #1f2d3a;
+        --muted-color: #718096;
+        --border-color: #dce4eb;
+    }
+
+    html[data-theme="light"] .sites-table thead th {
+        background: #edf3f7;
+        color: #34495e;
+        border-color: #dce4eb;
+    }
+
+    html[data-theme="light"] .sites-table tbody td { color: #263746; }
+    html[data-theme="light"] .sites-table .form-select { background: #fff; color: #263746; border-color: #ced8e2; }
+    html[data-theme="light"] .status-active { background: #d1fae5; color: #087f5b; }
+    html[data-theme="light"] .status-inactive { background: #e9eef3; color: #596777; }
+    html[data-theme="light"] .status-maintenance { background: #fff3cd; color: #8a6500; }
+    html[data-theme="light"] .delete-modal .modal-content { background: #fff; color: #263746; }
+    html[data-theme="light"] .delete-modal .modal-body { color: #263746; }
+    html[data-theme="light"] .delete-modal .modal-footer { border-color: #e3e8ee; }
+    html[data-theme="light"] .btn-close { filter: none; }
+
+    @media (max-width: 1100px) {
+        .sites-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+        .energy-sites-page { padding: 16px 14px 24px; }
+        .sites-hero { min-height: 145px; padding: 22px; }
+        .sites-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .site-stat-card { min-height: 98px; padding: 12px; gap: 10px; }
+        .site-stat-icon { width: 36px; height: 36px; flex-basis: 36px; font-size: 17px; }
+        .site-stat-label { font-size: 11px; }
+        .site-stat-value { font-size: 23px; }
+        .site-stat-note { font-size: 10px; }
+        .sites-panel { padding: 14px; }
+    }
+</style>
+{% endblock %}
+{% block page_class %}sites-page{% endblock %}
+{% block content %}
+<div class="energy-sites-page">
+
+    <section class="sites-hero">
+        <div class="page-header-copy">
+            <h1>Energy Sites Management</h1>
+            <p>Monitor and manage the university's renewable energy locations.</p>
+        </div>
+    </section>
+
+    <section class="sites-stats" aria-label="Energy site statistics">
+        <article class="site-stat-card">
+            <div class="site-stat-icon">▦</div>
+            <div>
+                <div class="site-stat-label">Total Sites</div>
+                <div class="site-stat-value">{{ sites|length }}</div>
+                <div class="site-stat-note">Registered locations</div>
+            </div>
+        </article>
+
+        <article class="site-stat-card">
+            <div class="site-stat-icon">✓</div>
+            <div>
+                <div class="site-stat-label">Active Sites</div>
+                <div class="site-stat-value">{{ sites|selectattr('site_status', 'equalto', 'active')|list|length }}</div>
+                <div class="site-stat-note">Operational locations</div>
+            </div>
+        </article>
+
+        <article class="site-stat-card">
+            <div class="site-stat-icon">◷</div>
+            <div>
+                <div class="site-stat-label">Inactive Sites</div>
+                <div class="site-stat-value">{{ sites|selectattr('site_status', 'equalto', 'inactive')|list|length }}</div>
+                <div class="site-stat-note">Currently inactive</div>
+            </div>
+        </article>
+
+        <article class="site-stat-card">
+            <div class="site-stat-icon">⚙</div>
+            <div>
+                <div class="site-stat-label">Under Maintenance</div>
+                <div class="site-stat-value">{{ sites|selectattr('site_status', 'equalto', 'maintenance')|list|length }}</div>
+                <div class="site-stat-note">Maintenance locations</div>
+            </div>
+        </article>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="sites-panel">
+
+        <div class="sites-panel-heading">
+            <h2 class="sites-panel-title">▰ &nbsp; Registered Energy Sites</h2>
+            <span class="sites-count">{{ sites|length }} sites</span>
+        </div>
+
+        <div class="sites-table-wrap">
+
+            <table class="table table-hover align-middle sites-table">
+
+                <thead>
+                    <tr>
+                        <th>Site ID</th>
+                        <th>Site Name</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                        <th>Installation Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for site in sites %}
+
+                        <tr>
+
+                            <td>{{ site.site_id }}</td>
+
+                            <td>
+                                <strong>{{ site.site_name }}</strong>
+                            </td>
+
+                            <td>
+                                {{ site.site_location or "Not specified" }}
+                            </td>
+
+                            <td>
+                                {{ site.description or "No description" }}
+                            </td>
+
+                            <td>
+                                {{ site.installation_date or "Not specified" }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ site.site_status }}">
+                                    {{ site.site_status|capitalize }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% if role == "Admin" %}
+
+                                    <a
+                                        href="{{ url_for('energy_sites.edit', site_id=site.site_id) }}"
+                                        class="btn btn-sm btn-outline-primary mb-1"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger mb-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteSiteModal"
+                                        data-site-name="{{ site.site_name }}"
+                                        data-delete-url="{{ url_for('energy_sites.delete', site_id=site.site_id) }}"
+                                    >
+                                        Delete
+                                    </button>
+
+                                {% endif %}
+
+                                {% if role in ["Admin", "Technician"] %}
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('energy_sites.update_status', site_id=site.site_id) }}"
+                                        class="mt-2"
+                                    >
+
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                        <select
+                                            name="site_status"
+                                            class="form-select form-select-sm mb-1"
+                                            required
+                                        >
+
+                                            <option
+                                                value="active"
+                                                {% if site.site_status == "active" %}selected{% endif %}
+                                            >
+                                                Active
+                                            </option>
+
+                                            <option
+                                                value="inactive"
+                                                {% if site.site_status == "inactive" %}selected{% endif %}
+                                            >
+                                                Inactive
+                                            </option>
+
+                                            <option
+                                                value="maintenance"
+                                                {% if site.site_status == "maintenance" %}selected{% endif %}
+                                            >
+                                                Maintenance
+                                            </option>
+
+                                        </select>
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-success w-100"
+                                        >
+                                            Update Status
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                                {% if role == "University Management" %}
+                                    <span class="text-muted small">
+                                        View only
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                No energy sites have been registered yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if role == "Admin" %}
+            <div class="sites-bottom-actions">
+                <a
+                    href="{{ url_for('energy_sites.create') }}"
+                    class="btn btn-success"
+                >
+                    + Add New Site
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <div class="page-footer">
+        CIU Renewable Energy Management System
+    </div>
+
+</div>
+
+
+<!-- Custom Delete Confirmation Modal -->
+
+<div
+    class="modal fade delete-modal"
+    id="deleteSiteModal"
+    tabindex="-1"
+    aria-labelledby="deleteSiteModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="deleteSiteModalLabel">
+                    Confirm Site Deletion
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="warning-icon">
+                    !
+                </div>
+
+                <h5 class="mb-3">
+                    Are you sure you want to delete this site?
+                </h5>
+
+                <p class="mb-2">
+                    You are about to delete:
+                </p>
+
+                <p class="site-name mb-3" id="deleteSiteName"></p>
+
+                <div class="alert alert-warning mb-0">
+                    This action cannot be undone. Sites with related
+                    energy systems or targets cannot be deleted.
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancel
+                </button>
+
+                <form
+                    method="POST"
+                    id="deleteSiteForm"
+                    action="#"
+                >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button
+                        type="submit"
+                        class="btn btn-delete"
+                    >
+                        Delete Site
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}
+{% block page_scripts %}
+<script>
+    const deleteSiteModal = document.getElementById("deleteSiteModal");
+
+    deleteSiteModal.addEventListener("show.bs.modal", function (event) {
+
+        const button = event.relatedTarget;
+
+        const siteName = button.getAttribute("data-site-name");
+        const deleteUrl = button.getAttribute("data-delete-url");
+
+        document.getElementById("deleteSiteName").textContent = siteName;
+
+        document.getElementById("deleteSiteForm").action = deleteUrl;
+
+    });
+</script>
+{% endblock %}

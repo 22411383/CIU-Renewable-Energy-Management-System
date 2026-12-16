@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Energy System Form | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+        body {
+            background-color: #f4f7f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+        }
+
+        .form-title {
+            color: #198754;
+            font-weight: 700;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        .required-mark {
+            color: #dc3545;
+        }
+
+        /* Dark Mode - Energy System Form */
+
+        html[data-theme="dark"] body.bg-light {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-card {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-title {
+            color: #75d6a5;
+        }
+
+        html[data-theme="dark"] .form-label {
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-select option {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .text-muted {
+            color: var(--muted-color) !important;
+        }
+
+        html[data-theme="dark"] .alert {
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+    
+</style>
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <div class="card form-card">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="form-title mb-2">
+                        {% if system %}
+                            Edit Energy System
+                        {% else %}
+                            Add New Energy System
+                        {% endif %}
+                    </h2>
+
+                    <p class="text-muted mb-4">
+                        Enter the energy system information below.
+                    </p>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% for category, message in messages %}
+                            <div
+                                class="alert alert-{{ category }} alert-dismissible fade show"
+                                role="alert"
+                            >
+                                {{ message }}
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close"
+                                ></button>
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+
+                    <form
+                        method="POST"
+                        action="{% if system %}{{ url_for('energy_systems.edit', system_id=system.system_id) }}{% else %}{{ url_for('energy_systems.create') }}{% endif %}"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <!-- System Name -->
+                        <div class="mb-3">
+                            <label for="system_name" class="form-label">
+                                System Name <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="system_name"
+                                name="system_name"
+                                class="form-control"
+                                maxlength="100"
+                                value="{{ form_data.get('system_name', system.system_name if system else '') }}"
+                                placeholder="Enter system name"
+                                required
+                            >
+                        </div>
+
+                        <!-- Energy Site -->
+                        <div class="mb-3">
+                            <label for="site_id" class="form-label">
+                                Energy Site <span class="required-mark">*</span>
+                            </label>
+
+                            <select
+                                id="site_id"
+                                name="site_id"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">Select Energy Site</option>
+
+                                {% for site in sites %}
+                                    <option
+                                        value="{{ site.site_id }}"
+                                        {% if form_data.get('site_id', system.site_id|string if system else '')|string == site.site_id|string %}selected{% endif %}
+                                    >
+                                        {{ site.site_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            {% if system %}
+                                <small class="text-muted">
+                                    Systems with historical records cannot be moved to another site.
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <!-- System Capacity -->
+                        <div class="mb-3">
+                            <label for="system_capacity" class="form-label">
+                                System Capacity (kW) <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                id="system_capacity"
+                                name="system_capacity"
+                                class="form-control"
+                                min="0.01"
+                                max="9999999999.99"
+                                step="0.01"
+                                value="{{ form_data.get('system_capacity', system.system_capacity if system else '') }}"
+                                placeholder="Example: 100.00"
+                                required
+                            >
+
+                            <small class="text-muted">
+                                Enter a positive capacity with up to 2 decimal places.
+                            </small>
+                        </div>
+
+                        <!-- Installation Date -->
+                        <div class="mb-3">
+                            <label for="installation_date" class="form-label">
+                                Installation Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="installation_date"
+                                name="installation_date"
+                                class="form-control"
+                                max="{{ today }}"
+                                value="{{ form_data.get('installation_date', system.installation_date.isoformat() if system and system.installation_date else '') }}"
+                            >
+
+                            <small class="text-muted">
+                                Future installation dates are not allowed.
+                            </small>
+                        </div>
+
+                        <!-- System Status (Read Only During Edit) -->
+                        {% if system %}
+                            <div class="mb-4">
+                                <label for="system_status" class="form-label">
+                                    System Status
+                                </label>
+
+                                <select
+                                    id="system_status"
+                                    class="form-select"
+                                    disabled
+                                >
+                                    <option
+                                        value="active"
+                                        {% if system.system_status == 'active' %}selected{% endif %}
+                                    >
+                                        Active
+                                    </option>
+
+                                    <option
+                                        value="inactive"
+                                        {% if system.system_status == 'inactive' %}selected{% endif %}
+                                    >
+                                        Inactive
+                                    </option>
+
+                                    <option
+                                        value="maintenance"
+                                        {% if system.system_status == 'maintenance' %}selected{% endif %}
+                                    >
+                                        Maintenance
+                                    </option>
+                                </select>
+
+                                <small class="text-muted">
+                                    Change the status from the Energy Systems page.
+                                </small>
+                            </div>
+                        {% endif %}
+
+                        <!-- Form Buttons -->
+                        <div class="d-flex gap-2 flex-wrap">
+
+                            <button type="submit" class="btn btn-success">
+                                {% if system %}
+                                    Save Changes
+                                {% else %}
+                                    Create System
+                                {% endif %}
+                            </button>
+
+                            <a
+                                href="{{ url_for('energy_systems.index') }}"
+                                class="btn btn-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <div class="text-center text-muted mt-4 small">
+                CIU Renewable Energy Management System
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}

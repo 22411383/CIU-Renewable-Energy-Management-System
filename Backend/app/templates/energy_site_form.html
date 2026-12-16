@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}{% if site %}Edit Energy Site{% else %}Add Energy Site{% endif %} | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+        body {
+            background-color: #f4f7f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .page-header {
+            background: #198754;
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #245b3b;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 10px;
+        }
+
+        .required-mark {
+            color: #dc3545;
+        }
+
+        .form-footer {
+            color: #777;
+            font-size: 13px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        /* Dark Mode - Energy Site Form */
+
+        html[data-theme="dark"] body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-card {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-label {
+            color: #81c784;
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-select option {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-text {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-footer {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-control:disabled {
+            background-color: #354354;
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    
+</style>
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+    <div class="page-header">
+        <h2 class="mb-1">
+            {% if site %}
+                Edit Energy Site
+            {% else %}
+                Add New Energy Site
+            {% endif %}
+        </h2>
+
+        <p class="mb-0">
+            Manage university renewable energy site information.
+        </p>
+    </div>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <div class="form-card">
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label for="site_name" class="form-label">
+                    Site Name <span class="required-mark">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="site_name"
+                    name="site_name"
+                    maxlength="255"
+                    value="{{ site.site_name if site else '' }}"
+                    placeholder="Enter energy site name"
+                    required
+                >
+
+                <div class="form-text">
+                    Each energy site must have a unique name.
+                </div>
+            </div>
+
+
+            <div class="mb-3">
+                <label for="site_location" class="form-label">
+                    Site Location
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="site_location"
+                    name="site_location"
+                    maxlength="255"
+                    value="{{ site.site_location if site else '' }}"
+                    placeholder="Enter site location"
+                >
+            </div>
+
+
+            <div class="mb-3">
+                <label for="description" class="form-label">
+                    Description
+                </label>
+
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Enter site description"
+                >{{ site.description if site else '' }}</textarea>
+            </div>
+
+
+            <div class="mb-3">
+                <label for="installation_date" class="form-label">
+                    Installation Date
+                </label>
+
+                <input
+                    type="date"
+                    class="form-control"
+                    id="installation_date"
+                    name="installation_date"
+                    value="{{ site.installation_date.isoformat() if site and site.installation_date else '' }}"
+                >
+            </div>
+
+
+            {% if site %}
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        Current Site Status
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{ site.site_status|capitalize }}"
+                        disabled
+                    >
+
+                    <div class="form-text">
+                        Site status can be changed from the Energy Sites page.
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="mb-4">
+                    <label for="site_status" class="form-label">
+                        Initial Site Status
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="site_status"
+                        name="site_status"
+                    >
+                        <option value="active" selected>Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+            {% endif %}
+
+
+            <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                <a
+                    href="{{ url_for('energy_sites.index') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-success px-4"
+                >
+                    {% if site %}
+                        Save Changes
+                    {% else %}
+                        Create Site
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="form-footer">
+        CIU Renewable Energy Management System
+    </div>
+
+</div>
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}

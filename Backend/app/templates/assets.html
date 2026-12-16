@@ -1,0 +1,646 @@
+{% extends "base.html" %}
+{% block title %}Assets Management | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+
+<style>
+    .assets-page { color: var(--text-color); }
+    .assets-hero {
+        min-height: 190px;
+        border: 1px solid #35b98e;
+        border-radius: 22px;
+        padding: 34px 44px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        background:
+            linear-gradient(90deg, rgba(3, 39, 31, .97) 0%, rgba(3, 39, 31, .82) 42%, rgba(3, 39, 31, .12) 100%),
+            url("{{ url_for('static', filename='solar-farm.png') }}") center 48% / cover no-repeat;
+        color: #f4fbf8;
+        overflow: hidden;
+    }
+    .assets-hero h1 {
+        margin: 0 0 8px;
+        font-size: clamp(2rem, 3vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+    .assets-hero p { margin: 0; color: #e2f2ed; font-size: 1rem; }
+    .assets-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+    .asset-stat-card {
+        min-height: 132px;
+        border: 1px solid var(--border-color);
+        border-radius: 17px;
+        background: var(--surface-color);
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 5px 16px rgba(0,0,0,.10);
+    }
+    .asset-stat-icon {
+        width: 54px;
+        height: 54px;
+        flex: 0 0 54px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        background: rgba(36, 190, 148, .14);
+        color: #42d6aa;
+    }
+    .asset-stat-card:nth-child(2) .asset-stat-icon { background: rgba(65,145,220,.15); color: #70b8ff; }
+    .asset-stat-card:nth-child(3) .asset-stat-icon { background: rgba(36,190,148,.15); color: #42d6aa; }
+    .asset-stat-card:nth-child(4) .asset-stat-icon { background: rgba(220,165,55,.15); color: #e7bd55; }
+    .asset-stat-label { color: var(--muted-color); font-size: 1rem; margin-bottom: 4px; }
+    .asset-stat-value { color: var(--text-color); font-size: 2rem; line-height: 1.15; font-weight: 800; }
+    .asset-stat-note { color: #54cfa7; font-size: .82rem; margin-top: 5px; }
+    .asset-panel {
+        background: var(--surface-color);
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+        border-radius: 17px;
+        padding: 22px;
+        box-shadow: 0 5px 16px rgba(0,0,0,.10);
+        margin-bottom: 22px;
+    }
+    .asset-panel-title { font-size: 1.2rem; font-weight: 750; margin: 0; }
+    .asset-panel .form-control,
+    .asset-panel .form-select {
+        background: var(--input-bg);
+        color: var(--text-color);
+        border-color: var(--border-color);
+        min-height: 44px;
+    }
+    .asset-panel .form-control::placeholder { color: var(--muted-color); }
+    .asset-table-wrap { overflow-x: auto; }
+    .asset-table {
+        color: var(--text-color);
+        margin-bottom: 0;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-color);
+        --bs-table-border-color: var(--border-color);
+        --bs-table-hover-bg: var(--table-hover);
+        --bs-table-hover-color: var(--text-color);
+    }
+    .asset-table thead th {
+        background: #1d2b3a;
+        color: #dce8f1;
+        font-weight: 650;
+        border: 0;
+        padding: 14px 12px;
+        white-space: nowrap;
+    }
+    .asset-table tbody td { padding: 12px; vertical-align: middle; white-space: nowrap; }
+    .asset-table tbody tr { border-bottom: 1px solid var(--border-color); }
+    .asset-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 30px;
+        padding: 6px 12px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .asset-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .asset-status-operational { color: #a7f3d0; background: #087f5b; }
+    .asset-status-maintenance { color: #ffe6a3; background: #80621a; }
+    .asset-status-faulty { color: #ffd0d0; background: #9f3038; }
+    .asset-status-retired { color: #e1e5eb; background: #4b5563; }
+    .asset-actions { min-width: 230px; }
+    .status-form { min-width: 190px; }
+    .asset-bottom-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .modal-content { border: 0; border-radius: 14px; overflow: hidden; }
+    .modal-header { background: #1d2b3a; color: #f4f7fa; border-bottom: 1px solid var(--border-color); }
+    .delete-info { background: rgba(230, 177, 65, .12); border: 1px solid rgba(230,177,65,.35); border-radius: 8px; padding: 14px; }
+    .delete-warning { color: #e58b91; font-size: .9rem; }
+    html[data-theme="light"] .asset-panel,
+    html[data-theme="light"] .asset-stat-card { background: #fff; color: #24313d; }
+    html[data-theme="light"] .asset-stat-value { color: #24313d; }
+    html[data-theme="light"] .asset-stat-label { color: #64748b; }
+    html[data-theme="light"] .asset-table { --bs-table-color: #24313d; --bs-table-hover-color: #24313d; }
+    html[data-theme="light"] .asset-table thead th { background: #eaf0f5; color: #263746; }
+    html[data-theme="dark"] .modal-content { background: var(--surface-color); color: var(--text-color); }
+    html[data-theme="dark"] .modal-footer { border-top-color: var(--border-color); }
+    html[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+    @media (max-width: 1100px) { .assets-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 650px) {
+        .assets-hero { min-height: 165px; padding: 25px 22px; border-radius: 16px; }
+        .assets-stats { grid-template-columns: 1fr; gap: 12px; }
+        .asset-stat-card { min-height: 105px; }
+        .asset-panel { padding: 16px; }
+    }
+</style>
+
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+    <!-- Page Header -->
+    <section class="assets-hero">
+        <div>
+            <h1>Assets Management</h1>
+            <p>Monitor and manage registered renewable energy equipment.</p>
+        </div>
+    </section>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Role Information -->
+    {% if role == 'Technician' %}
+    <div class="alert alert-info">
+        You can update asset operational status, but retiring an asset
+        is restricted to administrators.
+    </div>
+    {% elif role == 'University Management' %}
+    <div class="alert alert-secondary">
+        You have read-only access to asset information.
+    </div>
+    {% endif %}
+
+    <!-- Asset Statistics -->
+    <section class="assets-stats">
+        <article class="asset-stat-card">
+            <div class="asset-stat-icon">▦</div>
+            <div>
+                <div class="asset-stat-label">Total Assets</div>
+                <div class="asset-stat-value">{{ asset_statistics.total }}</div>
+                <div class="asset-stat-note">Registered equipment</div>
+            </div>
+        </article>
+        <article class="asset-stat-card">
+            <div class="asset-stat-icon">ϟ</div>
+            <div>
+                <div class="asset-stat-label">Operational Assets</div>
+                <div class="asset-stat-value">{{ asset_statistics.operational }}</div>
+                <div class="asset-stat-note">Currently operational</div>
+            </div>
+        </article>
+        <article class="asset-stat-card">
+            <div class="asset-stat-icon">✓</div>
+            <div>
+                <div class="asset-stat-label">Under Maintenance</div>
+                <div class="asset-stat-value">{{ asset_statistics.maintenance }}</div>
+                <div class="asset-stat-note">Maintenance status</div>
+            </div>
+        </article>
+        <article class="asset-stat-card">
+            <div class="asset-stat-icon">!</div>
+            <div>
+                <div class="asset-stat-label">Faulty Assets</div>
+                <div class="asset-stat-value">{{ asset_statistics.faulty }}</div>
+                <div class="asset-stat-note">Require attention</div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Search and Filters -->
+    <div class="asset-panel">
+
+        <div>
+
+            <form method="GET" action="{{ url_for('assets.index') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">Search</label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Name, serial number, manufacturer..."
+                            value="{{ search }}"
+                        >
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">Asset Type</label>
+
+                        <select name="asset_type" class="form-select">
+
+                            <option value="">All Types</option>
+
+                            {% for item in asset_types %}
+                            <option value="{{ item }}"
+                                {% if selected_type == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">Status</label>
+
+                        <select name="asset_status" class="form-select">
+
+                            <option value="">All Statuses</option>
+
+                            {% for item in asset_statuses %}
+                            <option value="{{ item }}"
+                                {% if selected_status == item %}selected{% endif %}>
+                                {{ item|replace('_', ' ')|title }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">Energy System</label>
+
+                        <select name="system_id" class="form-select">
+
+                            <option value="">All Systems</option>
+
+                            {% for system in systems %}
+                            <option
+                                value="{{ system.system_id }}"
+                                {% if selected_system_id == system.system_id|string %}selected{% endif %}>
+                                {{ system.system_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-2 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Search
+                        </button>
+
+                        <a href="{{ url_for('assets.index') }}"
+                           class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Assets Table -->
+    <div class="asset-panel">
+
+        <div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h3 class="asset-panel-title">Registered Assets</h3>
+
+                <span class="text-muted">{{ assets|length }} records</span>
+
+            </div>
+
+            <div class="asset-table-wrap">
+
+                <table class="table table-hover align-middle asset-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Asset Name</th>
+                            <th>Type</th>
+                            <th>Manufacturer</th>
+                            <th>Model</th>
+                            <th>Serial Number</th>
+                            <th>Energy System</th>
+                            <th>Installation Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for asset in assets %}
+
+                        <tr>
+
+                            <td>{{ asset.asset_id }}</td>
+
+                            <td class="fw-semibold">
+                                {{ asset.asset_name }}
+                            </td>
+
+                            <td>{{ asset.asset_type }}</td>
+
+                            <td>
+                                {{ asset.manufacturer or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                {{ asset.model or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                {{ asset.serial_number or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                {{ asset.system.system_name }}
+                            </td>
+
+                            <td>
+                                {{ asset.installation_date if asset.installation_date else 'Not specified' }}
+                            </td>
+
+                            <!-- Asset Status -->
+                            <td>
+
+                                {% if asset.asset_status == 'operational' %}
+
+                                    <span class="asset-status asset-status-operational">
+                                        Operational
+                                    </span>
+
+                                {% elif asset.asset_status == 'maintenance' %}
+
+                                    <span class="asset-status asset-status-maintenance">
+                                        Maintenance
+                                    </span>
+
+                                {% elif asset.asset_status == 'faulty' %}
+
+                                    <span class="asset-status asset-status-faulty">
+                                        Faulty
+                                    </span>
+
+                                {% elif asset.asset_status == 'retired' %}
+
+                                    <span class="asset-status asset-status-retired">
+                                        Retired
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-dark">
+                                        {{ asset.asset_status }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="asset-actions">
+
+                                {% if role == 'Admin' %}
+
+                                    <div class="d-flex flex-wrap gap-1 mb-2">
+
+                                        <a
+                                            href="{{ url_for('assets.edit', asset_id=asset.asset_id) }}"
+                                            class="btn btn-sm btn-primary">
+                                            Edit
+                                        </a>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteAssetModal"
+                                            data-asset-id="{{ asset.asset_id }}"
+                                            data-asset-name="{{ asset.asset_name }}">
+                                            Delete
+                                        </button>
+
+                                    </div>
+
+                                {% endif %}
+
+                                {% if role in ['Admin', 'Technician'] %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('assets.update_status', asset_id=asset.asset_id) }}"
+                                    class="status-form d-flex gap-1 align-items-center">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <select
+                                        name="asset_status"
+                                        class="form-select form-select-sm">
+
+                                        <option value="operational"
+                                            {% if asset.asset_status == 'operational' %}selected{% endif %}>
+                                            Operational
+                                        </option>
+
+                                        <option value="maintenance"
+                                            {% if asset.asset_status == 'maintenance' %}selected{% endif %}>
+                                            Maintenance
+                                        </option>
+
+                                        <option value="faulty"
+                                            {% if asset.asset_status == 'faulty' %}selected{% endif %}>
+                                            Faulty
+                                        </option>
+
+                                        {% if role == 'Admin' %}
+
+                                        <option value="retired"
+                                            {% if asset.asset_status == 'retired' %}selected{% endif %}>
+                                            Retired
+                                        </option>
+
+                                        {% endif %}
+
+                                    </select>
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-success">
+                                        Update
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                                {% if role == 'University Management' %}
+                                    <span class="text-muted small">View only</span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="10"
+                                class="text-center text-muted py-4">
+                                No assets found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if role == 'Admin' %}
+            <div class="asset-bottom-actions">
+                <a href="{{ url_for('assets.create') }}" class="btn btn-success px-4">
+                    + Add New Asset
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Delete Asset Confirmation Modal -->
+<div class="modal fade"
+     id="deleteAssetModal"
+     tabindex="-1"
+     aria-labelledby="deleteAssetModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold"
+                    id="deleteAssetModalLabel">
+                    Confirm Asset Deletion
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p>
+                    Are you sure you want to delete this asset?
+                </p>
+
+                <div class="delete-info mb-3">
+
+                    <div class="mb-2">
+                        <strong>Asset ID:</strong>
+                        <span id="deleteAssetId"></span>
+                    </div>
+
+                    <div>
+                        <strong>Asset Name:</strong>
+                        <span id="deleteAssetName"></span>
+                    </div>
+
+                </div>
+
+                <p class="delete-warning mb-0">
+                    <strong>Warning:</strong>
+                    This action is permanent. Assets linked to maintenance
+                    records or alerts cannot be deleted.
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form id="deleteAssetForm" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger">
+                        Delete Asset
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}
+{% block page_scripts %}
+<script>
+    const deleteAssetModal = document.getElementById('deleteAssetModal');
+
+    deleteAssetModal.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        const assetId = button.getAttribute('data-asset-id');
+        const assetName = button.getAttribute('data-asset-name');
+
+        document.getElementById('deleteAssetId').textContent = assetId;
+        document.getElementById('deleteAssetName').textContent = assetName;
+
+        document.getElementById('deleteAssetForm').action =
+            "{{ url_for('assets.index') }}/" + assetId + "/delete";
+
+    });
+</script>
+{% endblock %}

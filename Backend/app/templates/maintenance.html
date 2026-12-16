@@ -1,0 +1,591 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Management | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+
+<style>
+    .maintenance-page { color: var(--text-color); }
+    .maintenance-hero {
+        min-height: 190px; border: 1px solid #35b98e; border-radius: 22px;
+        padding: 34px 44px; margin-bottom: 22px; display: flex; align-items: center;
+        background: linear-gradient(90deg, rgba(3,39,31,.97) 0%, rgba(3,39,31,.82) 42%, rgba(3,39,31,.12) 100%),
+        url("{{ url_for('static', filename='solar-farm.png') }}") center 48% / cover no-repeat;
+        color: #f4fbf8; overflow: hidden;
+    }
+    .maintenance-hero h1 { margin: 0 0 8px; font-size: clamp(2rem,3vw,3rem); font-weight: 800; letter-spacing: -.5px; }
+    .maintenance-hero p { margin: 0; color: #e2f2ed; font-size: 1rem; }
+    .maintenance-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; margin-bottom: 22px; }
+    .maintenance-stat-card {
+        min-height: 132px; border: 1px solid var(--border-color); border-radius: 17px;
+        background: var(--surface-color); padding: 22px 24px; display: flex; align-items: center;
+        gap: 18px; box-shadow: 0 5px 16px rgba(0,0,0,.10);
+    }
+    .maintenance-stat-icon { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; background: rgba(36,190,148,.14); color: #42d6aa; }
+    .maintenance-stat-card:nth-child(2) .maintenance-stat-icon { background: rgba(65,145,220,.15); color: #70b8ff; }
+    .maintenance-stat-card:nth-child(3) .maintenance-stat-icon { background: rgba(230,177,65,.15); color: #e7bd55; }
+    .maintenance-stat-card:nth-child(4) .maintenance-stat-icon { background: rgba(36,190,148,.15); color: #42d6aa; }
+    .maintenance-stat-label { color: var(--muted-color); font-size: 1rem; margin-bottom: 4px; }
+    .maintenance-stat-value { color: var(--text-color); font-size: 2rem; line-height: 1.15; font-weight: 800; }
+    .maintenance-stat-note { color: #54cfa7; font-size: .82rem; margin-top: 5px; }
+    .maintenance-panel { background: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 17px; padding: 22px; box-shadow: 0 5px 16px rgba(0,0,0,.10); margin-bottom: 22px; }
+    .maintenance-panel-title { font-size: 1.2rem; font-weight: 750; margin: 0; }
+    .maintenance-panel .form-control, .maintenance-panel .form-select { background: var(--input-bg); color: var(--text-color); border-color: var(--border-color); min-height: 44px; }
+    .maintenance-panel .form-control::placeholder { color: var(--muted-color); }
+    .maintenance-table-wrap { overflow-x: auto; }
+    .maintenance-table { color: var(--text-color); margin-bottom: 0; --bs-table-bg: transparent; --bs-table-color: var(--text-color); --bs-table-border-color: var(--border-color); --bs-table-hover-bg: var(--table-hover); --bs-table-hover-color: var(--text-color); }
+    .maintenance-table thead th { background: #1d2b3a; color: #dce8f1; font-weight: 650; border: 0; padding: 14px 12px; white-space: nowrap; }
+    .maintenance-table tbody td { padding: 12px; vertical-align: middle; }
+    .maintenance-table tbody tr { border-bottom: 1px solid var(--border-color); }
+    .maintenance-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 30px; padding: 6px 12px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .maintenance-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .maintenance-status-completed { color: #a7f3d0; background: #087f5b; }
+    .maintenance-status-in-progress { color: #ffe6a3; background: #80621a; }
+    .maintenance-status-planned { color: #c7dcff; background: #315d91; }
+    .maintenance-status-cancelled { color: #e1e5eb; background: #4b5563; }
+    .description-cell { min-width: 180px; max-width: 280px; overflow-wrap: anywhere; }
+    .actions-cell { min-width: 230px; } .status-form { min-width: 190px; }
+    .maintenance-bottom-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .modal-content { border: 0; border-radius: 14px; overflow: hidden; }
+    .modal-header { background: #1d2b3a; color: #f4f7fa; border-bottom: 1px solid var(--border-color); }
+    html[data-theme="light"] .maintenance-panel, html[data-theme="light"] .maintenance-stat-card { background: #fff; color: #24313d; }
+    html[data-theme="light"] .maintenance-stat-value { color: #24313d; }
+    html[data-theme="light"] .maintenance-stat-label { color: #64748b; }
+    html[data-theme="light"] .maintenance-table { --bs-table-color: #24313d; --bs-table-hover-color: #24313d; }
+    html[data-theme="light"] .maintenance-table thead th { background: #eaf0f5; color: #263746; }
+    html[data-theme="dark"] .modal-content { background: var(--surface-color); color: var(--text-color); }
+    html[data-theme="dark"] .modal-header, html[data-theme="dark"] .modal-footer { border-color: var(--border-color); }
+    html[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+    html[data-theme="dark"] .alert-info { background: #173b50; border-color: #245c78; color: #b9e5fa; }
+    html[data-theme="dark"] .alert-secondary { background: #303b49; border-color: #465466; color: #dce3eb; }
+    html[data-theme="dark"] .alert-warning { background: #493d20; border-color: #806b35; color: #ffe8a1; }
+    @media (max-width:1100px) { .maintenance-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width:650px) {
+        .maintenance-hero { min-height: 165px; padding: 25px 22px; border-radius: 16px; }
+        .maintenance-stats { grid-template-columns: 1fr; gap: 12px; }
+        .maintenance-stat-card { min-height: 105px; } .maintenance-panel { padding: 16px; }
+    }
+</style>
+
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+    <!-- Page Header -->
+    <section class="maintenance-hero">
+        <div>
+            <h1>Maintenance Management</h1>
+            <p>Manage and monitor energy asset maintenance records.</p>
+        </div>
+    </section>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Role Information -->
+    {% if role == 'Technician' %}
+        <div class="alert alert-info">
+            You are viewing maintenance records assigned to your account.
+        </div>
+    {% elif role == 'University Management' %}
+        <div class="alert alert-secondary">
+            You have read-only access to maintenance records.
+        </div>
+    {% endif %}
+
+    <!-- Maintenance Statistics -->
+    <section class="maintenance-stats">
+        <article class="maintenance-stat-card"><div class="maintenance-stat-icon">▦</div><div>
+            <div class="maintenance-stat-label">Total Records</div>
+            <div class="maintenance-stat-value">{{ maintenance_statistics.total }}</div>
+            <div class="maintenance-stat-note">Registered maintenance records</div>
+        </div></article>
+        <article class="maintenance-stat-card"><div class="maintenance-stat-icon">◷</div><div>
+            <div class="maintenance-stat-label">Planned</div>
+            <div class="maintenance-stat-value">{{ maintenance_statistics.planned }}</div>
+            <div class="maintenance-stat-note">Scheduled maintenance</div>
+        </div></article>
+        <article class="maintenance-stat-card"><div class="maintenance-stat-icon">⚙</div><div>
+            <div class="maintenance-stat-label">In Progress</div>
+            <div class="maintenance-stat-value">{{ maintenance_statistics.in_progress }}</div>
+            <div class="maintenance-stat-note">Currently being handled</div>
+        </div></article>
+        <article class="maintenance-stat-card"><div class="maintenance-stat-icon">✓</div><div>
+            <div class="maintenance-stat-label">Completed</div>
+            <div class="maintenance-stat-value">{{ maintenance_statistics.completed }}</div>
+            <div class="maintenance-stat-note">Successfully completed</div>
+        </div></article>
+    </section>
+
+    <!-- Search and Filters -->
+    <div class="maintenance-panel">
+        <div>
+
+            <form method="GET"
+                  action="{{ url_for('maintenance.index') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label filter-label">
+                            Search
+                        </label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Description, asset or technician..."
+                            value="{{ request.args.get('search', '') }}"
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label filter-label">
+                            Maintenance Type
+                        </label>
+
+                        <select name="type" class="form-select">
+
+                            <option value="">All Types</option>
+
+                            {% for item in types %}
+                                <option
+                                    value="{{ item }}"
+                                    {% if request.args.get('type', '') == item %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ item|replace('_', ' ')|title }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label filter-label">
+                            Status
+                        </label>
+
+                        <select name="status" class="form-select">
+
+                            <option value="">All Statuses</option>
+
+                            {% for item in statuses %}
+                                <option
+                                    value="{{ item }}"
+                                    {% if request.args.get('status', '') == item %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ item|replace('_', ' ')|title }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label filter-label">
+                            Asset
+                        </label>
+
+                        <select name="asset_id" class="form-select">
+
+                            <option value="">All Assets</option>
+
+                            {% for asset in assets %}
+                                <option
+                                    value="{{ asset.asset_id }}"
+                                    {% if request.args.get('asset_id', '') == asset.asset_id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ asset.asset_name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Search
+                        </button>
+
+                        <a href="{{ url_for('maintenance.index') }}"
+                           class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Maintenance Records -->
+    <div class="maintenance-panel">
+
+        <div class="mb-3">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <h3 class="maintenance-panel-title">
+                    Maintenance Records
+                </h5>
+
+                <span class="text-muted small">
+                    {{ records|length }} record(s) found
+                </span>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <div class="maintenance-table-wrap">
+
+                <table class="table table-hover align-middle maintenance-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Asset</th>
+                            <th>Technician</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Maintenance Date</th>
+                            <th>Status</th>
+                            <th>Completion Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+                        {% set next_statuses = allowed_statuses.get(record.maintenance_id, []) %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ record.maintenance_id }}
+                            </td>
+
+                            <td>
+                                {{ record.asset.asset_name }}
+                            </td>
+
+                            <td>
+                                {{ record.technician.full_name }}
+                            </td>
+
+                            <td>
+                                {{ record.maintenance_type|replace('_', ' ')|title }}
+                            </td>
+
+                            <td class="description-cell">
+                                {{ record.description or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                {{ record.maintenance_date }}
+                            </td>
+
+                            <!-- Maintenance Status -->
+                            <td>
+
+                                {% if record.maintenance_status == 'completed' %}
+
+                                    <span class="maintenance-status maintenance-status-completed">
+                                        Completed
+                                    </span>
+
+                                {% elif record.maintenance_status == 'in_progress' %}
+
+                                    <span class="maintenance-status maintenance-status-in-progress">
+                                        In Progress
+                                    </span>
+
+                                {% elif record.maintenance_status == 'planned' %}
+
+                                    <span class="maintenance-status maintenance-status-planned">
+                                        Planned
+                                    </span>
+
+                                {% elif record.maintenance_status == 'cancelled' %}
+
+                                    <span class="maintenance-status maintenance-status-cancelled">
+                                        Cancelled
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Completion Date -->
+                            <td>
+
+                                {% if record.completion_date %}
+                                    {{ record.completion_date }}
+                                {% else %}
+                                    <span class="text-muted">
+                                        Not completed
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="actions-cell">
+
+                                <div class="d-flex flex-column gap-2">
+
+                                    {% if role == 'Admin' %}
+
+                                        <div class="d-flex gap-1">
+
+                                            <a
+                                                href="{{ url_for('maintenance.edit', maintenance_id=record.maintenance_id) }}"
+                                                class="btn btn-sm btn-primary">
+                                                Edit
+                                            </a>
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteMaintenanceModal"
+                                                data-record-id="{{ record.maintenance_id }}"
+                                                data-asset-name="{{ record.asset.asset_name }}"
+                                            >
+                                                Delete
+                                            </button>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                    {% if role in ['Admin', 'Technician'] %}
+
+                                        {% if next_statuses %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('maintenance.update_status', maintenance_id=record.maintenance_id) }}"
+                                                class="d-flex gap-1 align-items-center status-form"
+                                            >
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                                <select
+                                                    name="maintenance_status"
+                                                    class="form-select form-select-sm"
+                                                    aria-label="Update maintenance status"
+                                                >
+
+                                                    {% for item in next_statuses %}
+
+                                                        <option value="{{ item }}">
+                                                            {{ item|replace('_', ' ')|title }}
+                                                        </option>
+
+                                                    {% endfor %}
+
+                                                </select>
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-success">
+                                                    Update
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <span class="text-muted small">
+                                                No further status changes
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                    {% if role == 'University Management' %}
+
+                                        <span class="text-muted small">
+                                            View only
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9"
+                                class="text-center text-muted py-5">
+
+                                <h6 class="mb-2">
+                                    No Maintenance Records Found
+                                </h6>
+
+                                <p class="mb-0">
+                                    No records match the selected filters.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if role in ['Admin', 'Technician'] %}
+            <div class="maintenance-bottom-actions">
+                <a href="{{ url_for('maintenance.create') }}" class="btn btn-success px-4">
+                    + Add Maintenance Record
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade"
+     id="deleteMaintenanceModal"
+     tabindex="-1"
+     aria-labelledby="deleteMaintenanceModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title"
+                    id="deleteMaintenanceModalLabel">
+                    Confirm Delete
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p class="mb-2">
+                    Are you sure you want to delete this maintenance record?
+                </p>
+
+                <div class="alert alert-warning mb-0">
+
+                    <strong>Record ID:</strong>
+                    <span id="deleteRecordId"></span>
+
+                    <br>
+
+                    <strong>Asset:</strong>
+                    <span id="deleteAssetName"></span>
+
+                </div>
+
+                <p class="text-danger small mt-3 mb-0">
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form id="deleteMaintenanceForm"
+                      method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Delete Record
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap JavaScript -->
+
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}
+{% block page_scripts %}
+<script>
+
+    const deleteMaintenanceModal =
+        document.getElementById('deleteMaintenanceModal');
+
+    deleteMaintenanceModal.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        const recordId = button.getAttribute('data-record-id');
+        const assetName = button.getAttribute('data-asset-name');
+
+        document.getElementById('deleteRecordId').textContent = recordId;
+        document.getElementById('deleteAssetName').textContent = assetName;
+
+        document.getElementById('deleteMaintenanceForm').action =
+            "{{ url_for('maintenance.index') }}/" + recordId + "/delete";
+
+    });
+
+</script>
+{% endblock %}

@@ -1,0 +1,310 @@
+
+/* =================================
+   CIU Renewable Energy - Theme
+================================= */
+
+/* Light Mode - Default Variables */
+
+:root {
+    color-scheme: light;
+
+    --bg-color: #f5f7fa;
+    --surface-color: #ffffff;
+    --text-color: #212529;
+    --muted-color: #6c757d;
+    --border-color: #dee2e6;
+    --input-bg: #ffffff;
+    --table-hover: #f1f3f5;
+}
+
+/* Dark Mode Variables */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-color: #121820;
+    --surface-color: #1c2633;
+    --text-color: #e8edf3;
+    --muted-color: #aab6c4;
+    --border-color: #354354;
+    --input-bg: #263445;
+    --table-hover: #2a394b;
+}
+
+/* =================================
+   General Page Styling
+================================= */
+
+html[data-theme="dark"] body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] p,
+html[data-theme="dark"] label {
+    color: var(--text-color);
+}
+
+/* =================================
+   Cards and Containers
+================================= */
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group-item {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+/* =================================
+   Tables
+================================= */
+
+html[data-theme="dark"] .table {
+    --bs-table-bg: var(--surface-color);
+    --bs-table-color: var(--text-color);
+    --bs-table-border-color: var(--border-color);
+    --bs-table-hover-bg: var(--table-hover);
+    --bs-table-hover-color: var(--text-color);
+}
+
+html[data-theme="dark"] .table-light,
+html[data-theme="dark"] .table-light th,
+html[data-theme="dark"] .table-light td {
+    background-color: #263445;
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+/* =================================
+   Forms and Inputs
+================================= */
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .form-control::placeholder {
+    color: var(--muted-color);
+}
+
+html[data-theme="dark"] .form-select option {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+}
+
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .form-select:focus {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border-color: #79b8ff;
+    box-shadow: 0 0 0 0.2rem rgba(121, 184, 255, 0.2);
+}
+
+/* =================================
+   Navigation
+================================= */
+
+html[data-theme="dark"] .navbar,
+html[data-theme="dark"] .nav,
+html[data-theme="dark"] .sidebar {
+    background-color: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+/* =================================
+   Links
+================================= */
+
+html[data-theme="dark"] a:not(.btn) {
+    color: #79b8ff;
+}
+
+/* =================================
+   Muted Text
+================================= */
+
+html[data-theme="dark"] .text-muted {
+    color: var(--muted-color) !important;
+}
+
+/* =================================
+   Modal
+================================= */
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer {
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .modal-backdrop {
+    --bs-backdrop-bg: #000000;
+}
+
+/* Close Button */
+
+html[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* =================================
+   Theme Toggle Button
+================================= */
+
+#ciu-theme-toggle {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+
+    padding: 11px 17px;
+
+    background-color: var(--surface-color);
+    color: var(--text-color);
+
+    cursor: pointer;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#ciu-theme-toggle:hover {
+    opacity: 0.85;
+}
+
+/* =================================
+   Dark Mode Alerts
+================================= */
+
+html[data-theme="dark"] .alert-warning {
+    background-color: #493d20;
+    border-color: #806b35;
+    color: #ffe8a1;
+}
+
+html[data-theme="dark"] .alert-danger {
+    background-color: #49272c;
+    border-color: #783b43;
+    color: #ffb8bf;
+}
+
+html[data-theme="dark"] .alert-success {
+    background-color: #193d30;
+    border-color: #286347;
+    color: #a3e6c5;
+}
+
+html[data-theme="dark"] .alert-info {
+    background-color: #193747;
+    border-color: #286078;
+    color: #a8e1f5;
+}
+
+
+/* Shared application theme tokens */
+html[data-theme="light"] {
+    color-scheme: light;
+    --bg-color: #f3f6f8;
+    --surface-color: #ffffff;
+    --text-color: #253442;
+    --muted-color: #71808d;
+    --border-color: #dce4e9;
+    --input-bg: #ffffff;
+    --table-hover: #eef3f5;
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #526371;
+    --sidebar-active-bg: #e3f7ef;
+    --sidebar-active-text: #087c56;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-color: #0d141d;
+    --surface-color: #17212d;
+    --text-color: #e8edf3;
+    --muted-color: #9aa9b8;
+    --border-color: #283747;
+    --input-bg: #263445;
+    --table-hover: #2a394b;
+    --sidebar-bg: #111b26;
+    --sidebar-text: #c1ccd6;
+    --sidebar-active-bg: rgba(53, 211, 154, .16);
+    --sidebar-active-text: #63e6b2;
+}
+
+html[data-theme="light"] body {
+    background: var(--bg-color);
+    color: var(--text-color);
+}
+
+html[data-theme="dark"] body {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* Shared controls */
+html[data-theme="light"] .card,
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .dropdown-menu,
+html[data-theme="light"] .list-group-item {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group-item {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="light"] .form-control,
+html[data-theme="light"] .form-select {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+html[data-theme="light"] .text-muted { color: var(--muted-color) !important; }
+html[data-theme="dark"] .text-muted { color: var(--muted-color) !important; }
+
+html[data-theme="light"] .table {
+    --bs-table-bg: var(--surface-color);
+    --bs-table-color: var(--text-color);
+    --bs-table-border-color: var(--border-color);
+    --bs-table-hover-bg: var(--table-hover);
+    --bs-table-hover-color: var(--text-color);
+}

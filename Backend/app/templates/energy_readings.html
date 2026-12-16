@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+{% block title %}Energy Readings | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+
+<style>
+    .readings-hero {
+        min-height: 190px;
+        border: 1px solid #35b98e;
+        border-radius: 22px;
+        padding: 34px 44px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        background:
+            linear-gradient(90deg, rgba(3,39,31,.97) 0%, rgba(3,39,31,.82) 42%, rgba(3,39,31,.12) 100%),
+            url("{{ url_for('static', filename='solar-farm.png') }}") center 48% / cover no-repeat;
+        color: #f4fbf8;
+        overflow: hidden;
+    }
+    .readings-hero h1 { margin: 0 0 8px; font-size: clamp(2rem,3vw,3rem); font-weight: 800; letter-spacing: -.5px; }
+    .readings-hero p { margin: 0; color: #e2f2ed; font-size: 1rem; }
+    .readings-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; margin-bottom: 22px; }
+    .reading-stat-card {
+        min-height: 132px; border: 1px solid var(--border-color); border-radius: 17px;
+        background: var(--surface-color); padding: 22px 24px; display: flex; align-items: center;
+        gap: 18px; box-shadow: 0 5px 16px rgba(0,0,0,.10);
+    }
+    .reading-stat-icon { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; background: rgba(36,190,148,.14); color: #42d6aa; }
+    .reading-stat-card:nth-child(2) .reading-stat-icon { background: rgba(36,190,148,.15); color: #42d6aa; }
+    .reading-stat-card:nth-child(3) .reading-stat-icon { background: rgba(65,145,220,.15); color: #70b8ff; }
+    .reading-stat-card:nth-child(4) .reading-stat-icon { background: rgba(230,177,65,.15); color: #e7bd55; }
+    .reading-stat-label { color: var(--muted-color); font-size: 1rem; margin-bottom: 4px; }
+    .reading-stat-value { color: var(--text-color); font-size: 2rem; line-height: 1.15; font-weight: 800; }
+    .reading-stat-note { color: #54cfa7; font-size: .82rem; margin-top: 5px; }
+    .readings-panel { background: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 17px; padding: 22px; box-shadow: 0 5px 16px rgba(0,0,0,.10); margin-bottom: 22px; }
+    .readings-panel-title { font-size: 1.2rem; font-weight: 750; margin: 0; }
+    .readings-panel .form-control, .readings-panel .form-select { background: var(--input-bg); color: var(--text-color); border-color: var(--border-color); min-height: 44px; }
+    .readings-panel .form-control::placeholder { color: var(--muted-color); }
+    .readings-table-wrap { overflow-x: auto; }
+    .readings-table { color: var(--text-color); margin-bottom: 0; --bs-table-bg: transparent; --bs-table-color: var(--text-color); --bs-table-border-color: var(--border-color); --bs-table-hover-bg: var(--table-hover); --bs-table-hover-color: var(--text-color); }
+    .readings-table thead th { background: #1d2b3a; color: #dce8f1; font-weight: 650; border: 0; padding: 14px 12px; white-space: nowrap; }
+    .readings-table tbody td { padding: 12px; vertical-align: middle; white-space: nowrap; }
+    .readings-table tbody tr { border-bottom: 1px solid var(--border-color); }
+    .reading-type-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 30px; padding: 6px 12px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .reading-type-production { color: #a7f3d0; background: #087f5b; }
+    .reading-type-consumption { color: #c7e8ff; background: #285d83; }
+    .readings-bottom-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    html[data-theme="light"] .readings-panel, html[data-theme="light"] .reading-stat-card { background: #fff; color: #24313d; }
+    html[data-theme="light"] .reading-stat-value { color: #24313d; }
+    html[data-theme="light"] .reading-stat-label { color: #64748b; }
+    html[data-theme="light"] .readings-table { --bs-table-color: #24313d; --bs-table-hover-color: #24313d; }
+    html[data-theme="light"] .readings-table thead th { background: #eaf0f5; color: #263746; }
+    @media (max-width:1100px) { .readings-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width:650px) {
+        .readings-hero { min-height: 165px; padding: 25px 22px; border-radius: 16px; }
+        .readings-stats { grid-template-columns: 1fr; gap: 12px; }
+        .reading-stat-card { min-height: 105px; }
+        .readings-panel { padding: 16px; }
+    }
+</style>
+
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <section class="readings-hero">
+        <div>
+            <h1>Energy Readings</h1>
+            <p>Monitor energy production and consumption readings.</p>
+        </div>
+    </section>
+
+    <!-- Flash Messages -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div
+                    class="alert alert-{{ category }} alert-dismissible fade show"
+                    role="alert"
+                >
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    {% set reading_counts = namespace(total=0, production=0, consumption=0) %}
+    {% for reading in records %}
+        {% set reading_counts.total = reading_counts.total + 1 %}
+        {% if reading.reading_type == 'Energy Production' %}
+            {% set reading_counts.production = reading_counts.production + 1 %}
+        {% elif reading.reading_type == 'Energy Consumption' %}
+            {% set reading_counts.consumption = reading_counts.consumption + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- Energy Reading Statistics -->
+    <section class="readings-stats">
+        <article class="reading-stat-card">
+            <div class="reading-stat-icon">▦</div>
+            <div>
+                <div class="reading-stat-label">Total Readings</div>
+                <div class="reading-stat-value">{{ reading_counts.total }}</div>
+                <div class="reading-stat-note">Records in current view</div>
+            </div>
+        </article>
+        <article class="reading-stat-card">
+            <div class="reading-stat-icon">☀</div>
+            <div>
+                <div class="reading-stat-label">Energy Production</div>
+                <div class="reading-stat-value">{{ reading_counts.production }}</div>
+                <div class="reading-stat-note">Production records</div>
+            </div>
+        </article>
+        <article class="reading-stat-card">
+            <div class="reading-stat-icon">ϟ</div>
+            <div>
+                <div class="reading-stat-label">Energy Consumption</div>
+                <div class="reading-stat-value">{{ reading_counts.consumption }}</div>
+                <div class="reading-stat-note">Consumption records</div>
+            </div>
+        </article>
+        <article class="reading-stat-card">
+            <div class="reading-stat-icon">⌂</div>
+            <div>
+                <div class="reading-stat-label">Energy Systems</div>
+                <div class="reading-stat-value">{{ systems|length }}</div>
+                <div class="reading-stat-note">Available systems</div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Search and Filters -->
+
+    <div class="readings-panel">
+
+        <div>
+
+            <form
+                method="GET"
+                action="{{ url_for('energy_readings.index') }}"
+            >
+
+                <div class="row g-3">
+
+                    <!-- Search -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label class="form-label">
+                            Search
+                        </label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search system, site, user or reading ID..."
+                            value="{{ filters.search }}"
+                        >
+
+                    </div>
+
+
+                    <!-- Reading Type -->
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Reading Type
+                        </label>
+
+                        <select
+                            name="reading_type"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                All Reading Types
+                            </option>
+
+                            {% for reading_type in reading_types %}
+
+                                <option
+                                    value="{{ reading_type }}"
+                                    {% if filters.reading_type == reading_type %}selected{% endif %}
+                                >
+                                    {{ reading_type }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Energy System -->
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Energy System
+                        </label>
+
+                        <select
+                            name="system_id"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                All Systems
+                            </option>
+
+                            {% for system in systems %}
+
+                                <option
+                                    value="{{ system.system_id }}"
+                                    {% if filters.system_id == system.system_id|string %}selected{% endif %}
+                                >
+                                    {{ system.system_name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Filter Button -->
+
+                    <div class="col-lg-2 col-md-6 d-flex align-items-end">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
+                            Apply Filters
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mt-3">
+
+                    <a
+                        href="{{ url_for('energy_readings.index') }}"
+                        class="btn btn-sm btn-outline-secondary"
+                    >
+                        Clear Filters
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Readings Table -->
+
+    <div class="readings-panel">
+
+        <div class="mb-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h3 class="readings-panel-title">
+                    Energy Reading Records
+                </h5>
+
+                <span class="badge bg-secondary">
+                    {{ records|length }} Readings
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div>
+
+            <div class="readings-table-wrap">
+
+                <table class="table table-hover align-middle mb-0 readings-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Reading ID</th>
+
+                            <th>Reading Type</th>
+
+                            <th>Energy Value</th>
+
+                            <th>Energy System</th>
+
+                            <th>Energy Site</th>
+
+                            <th>Recorded By</th>
+
+                            <th>Reading Date</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for reading in records %}
+
+                            <tr>
+
+                                <td>
+                                    {{ reading.reading_id }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if reading.reading_type == "Energy Production" %}
+
+                                        <span class="reading-type-pill reading-type-production">
+                                            Energy Production
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="reading-type-pill reading-type-consumption">
+                                            Energy Consumption
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+                                    <strong>
+                                        {{ reading.energy_value }}
+                                        {{ reading.measurement_unit }}
+                                    </strong>
+                                </td>
+
+
+                                <td>
+                                    {{ reading.system_name }}
+                                </td>
+
+
+                                <td>
+                                    {{ reading.site_name }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if reading.recorded_by_name %}
+
+                                        {{ reading.recorded_by_name }}
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            Not specified
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+                                    {{ reading.reading_timestamp.strftime("%Y-%m-%d %H:%M") }}
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="7"
+                                    class="text-center py-4 text-muted"
+                                >
+                                    No energy readings found.
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if role in ["Admin", "Technician"] %}
+            <div class="readings-bottom-actions">
+                <a href="{{ url_for('energy_readings.create') }}" class="btn btn-success px-4">
+                    + Add New Reading
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}

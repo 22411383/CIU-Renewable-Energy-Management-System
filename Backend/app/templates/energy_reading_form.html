@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Add Energy Reading | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+        /* Dark Mode - Energy Reading Form */
+
+        html[data-theme="dark"] body.bg-light {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .card-body,
+        html[data-theme="dark"] .card-header {
+            background-color: var(--surface-color) !important;
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-label,
+        html[data-theme="dark"] h4 {
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-select option {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-text,
+        html[data-theme="dark"] .text-muted {
+            color: var(--muted-color) !important;
+        }
+
+        html[data-theme="dark"] .alert-info {
+            background-color: #193849;
+            color: #c5e8f5;
+            border-color: #28566b;
+        }
+
+        html[data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    
+</style>
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7 col-md-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h4 class="mb-0">
+                        Add New Energy Reading
+                    </h4>
+
+                    <p class="text-muted mb-0 mt-1">
+                        Enter the energy reading information
+                    </p>
+
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <!-- Flash Messages -->
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+
+                        {% if messages %}
+
+                            {% for category, message in messages %}
+
+                                <div
+                                    class="alert alert-{{ category }} alert-dismissible fade show"
+                                    role="alert"
+                                >
+
+                                    {{ message }}
+
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"
+                                    ></button>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+                    {% endwith %}
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('energy_readings.create') }}"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <!-- Energy System -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Energy System
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                name="system_id"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    Select Energy System
+                                </option>
+
+                                {% for system in systems %}
+
+                                    <option value="{{ system.system_id }}">
+                                        {{ system.system_name }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Reading Type -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Reading Type
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                name="reading_type"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    Select Reading Type
+                                </option>
+
+                                {% for reading_type in reading_types %}
+
+                                    <option value="{{ reading_type }}">
+                                        {{ reading_type }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Energy Value -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Energy Value
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                name="energy_value"
+                                class="form-control"
+                                min="0"
+                                step="any"
+                                placeholder="Enter energy value"
+                                required
+                            >
+
+                            <div class="form-text">
+                                Energy value must be zero or greater.
+                            </div>
+
+                        </div>
+
+
+                        <!-- Measurement Unit -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Measurement Unit
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                name="measurement_unit"
+                                class="form-select"
+                                required
+                            >
+
+                                {% for unit in measurement_units %}
+
+                                    <option
+                                        value="{{ unit }}"
+                                        {% if unit == "kWh" %}selected{% endif %}
+                                    >
+                                        {{ unit }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Information -->
+
+                        <div class="alert alert-info">
+
+                            <strong>Note:</strong>
+
+                            The reading date and time will be recorded
+                            automatically by the database.
+
+                        </div>
+
+
+                        <!-- Buttons -->
+
+                        <div class="d-flex justify-content-between">
+
+                            <a
+                                href="{{ url_for('energy_readings.index') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >
+                                Save Reading
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}

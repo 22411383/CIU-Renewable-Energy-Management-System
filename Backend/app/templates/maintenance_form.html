@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block title %}{% if record %} Edit Maintenance {% else %} Add Maintenance {% endif %} | CIU Renewable Energy | CIU Renewable Energy{% endblock %}
+{% block extra_head %}
+<style>
+
+        /* Dark Mode - Maintenance Form */
+
+        html[data-theme="dark"] body.bg-light {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .card {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] h2,
+        html[data-theme="dark"] h4,
+        html[data-theme="dark"] h5,
+        html[data-theme="dark"] label {
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .form-control::placeholder {
+            color: var(--muted-color);
+        }
+
+        html[data-theme="dark"] .form-select option {
+            background-color: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        html[data-theme="dark"] .text-muted,
+        html[data-theme="dark"] .form-text {
+            color: var(--muted-color) !important;
+        }
+
+        html[data-theme="dark"] .alert-info {
+            background-color: #173b50;
+            border-color: #245c78;
+            color: #b9e5fa;
+        }
+
+        html[data-theme="dark"] .alert-secondary {
+            background-color: #303b49;
+            border-color: #465466;
+            color: #dce3eb;
+        }
+
+        html[data-theme="dark"] .alert-warning {
+            background-color: #493d20;
+            border-color: #806b35;
+            color: #ffe8a1;
+        }
+
+        html[data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    
+</style>
+{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-9">
+
+            <div class="mb-4">
+
+                <h2 class="fw-bold">
+
+                    {% if record %}
+                        Edit Maintenance Record
+                    {% else %}
+                        Add Maintenance Record
+                    {% endif %}
+
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Enter and manage energy asset maintenance information
+                </p>
+
+            </div>
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div
+                        class="alert alert-{{ category }} alert-dismissible fade show"
+                        role="alert"
+                    >
+
+                        {{ message }}
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                        ></button>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+            {% set selected_asset = form_data.asset_id if form_data else (record.asset_id if record else '') %}
+
+            {% set selected_technician = form_data.technician_id if form_data else (record.technician_id if record else '') %}
+
+            {% set selected_type = form_data.maintenance_type if form_data else (record.maintenance_type if record else '') %}
+
+            {% set selected_status = form_data.maintenance_status if form_data else (record.maintenance_status if record else 'planned') %}
+
+            {% set selected_date = form_data.maintenance_date if form_data else (record.maintenance_date.isoformat() if record else '') %}
+
+            {% set selected_description = form_data.description if form_data else (record.description if record else '') %}
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="row g-3">
+
+                            <!-- Asset -->
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Energy Asset
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    name="asset_id"
+                                    class="form-select"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Asset
+                                    </option>
+
+                                    {% for asset in assets %}
+
+                                        <option
+                                            value="{{ asset.asset_id }}"
+                                            {% if selected_asset|string == asset.asset_id|string %}selected{% endif %}
+                                        >
+
+                                            {{ asset.asset_name }}
+                                            ({{ asset.serial_number or 'No Serial Number' }})
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- Technician -->
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Responsible Technician
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                {% if role == 'Admin' %}
+
+                                    <select
+                                        name="technician_id"
+                                        class="form-select"
+                                        required
+                                    >
+
+                                        <option value="">
+                                            Select Technician
+                                        </option>
+
+                                        {% for technician in technicians %}
+
+                                            <option
+                                                value="{{ technician.user_id }}"
+                                                {% if selected_technician|string == technician.user_id|string %}selected{% endif %}
+                                            >
+                                                {{ technician.full_name }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                {% else %}
+
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ current_technician.full_name }}"
+                                        readonly
+                                    >
+
+                                    <div class="form-text">
+                                        This maintenance record will be assigned to your account.
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <!-- Maintenance Type -->
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Maintenance Type
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    name="maintenance_type"
+                                    class="form-select"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Maintenance Type
+                                    </option>
+
+                                    {% for item in types %}
+
+                                        <option
+                                            value="{{ item }}"
+                                            {% if selected_type == item %}selected{% endif %}
+                                        >
+                                            {{ item|replace('_', ' ')|title }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- Maintenance Date -->
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Maintenance Date
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="maintenance_date"
+                                    class="form-control"
+                                    value="{{ selected_date }}"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Maintenance Status -->
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Maintenance Status
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    name="maintenance_status"
+                                    class="form-select"
+                                    required
+                                >
+
+                                    {% for item in statuses %}
+
+                                        <option
+                                            value="{{ item }}"
+                                            {% if selected_status == item %}selected{% endif %}
+                                        >
+                                            {{ item|replace('_', ' ')|title }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- Description -->
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Description
+                                </label>
+
+                                <textarea
+                                    name="description"
+                                    class="form-control"
+                                    rows="4"
+                                    maxlength="5000"
+                                    placeholder="Enter maintenance details..."
+                                >{{ selected_description or '' }}</textarea>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Information -->
+
+                        <div class="alert alert-info mt-4 mb-0">
+
+                            <strong>Important:</strong>
+
+                            When a maintenance record is marked as completed,
+                            the database trigger automatically sets its
+                            completion date.
+
+                        </div>
+
+                        <!-- Buttons -->
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a
+                                href="{{ url_for('maintenance.index') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn btn-success"
+                            >
+
+                                {% if record %}
+                                    Save Changes
+                                {% else %}
+                                    Create Maintenance Record
+                                {% endif %}
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- Dark Mode JavaScript -->
+{% endblock %}
